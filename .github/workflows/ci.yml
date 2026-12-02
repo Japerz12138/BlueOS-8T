@@ -1,0 +1,74 @@
+name: Repository CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install xmllint
+        run: sudo apt-get update && sudo apt-get install -y libxml2-utils
+
+      - name: Validate XML files (translations & local_manifests)
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' file; do
+            xmllint --noout "$file"
+            echo "OK: $file"
+          done < <(find translations local_manifests -name '*.xml' -print0)
+
+          if grep -rn '<item type="id"' translations/; then
+            echo "ERROR: Do not include <item type=\"id\"> in values-zh-rCN translation files."
+            exit 1
+          fi
+
+      - name: Validate OTA JSON schema (updates/kebab.json)
+        run: |
+          python3 - <<'PY'
+          import json, re
+          from pathlib import Path
+
+          p = Path("updates/kebab.json")
+          data = json.loads(p.read_text(encoding="utf-8"))
+          assert isinstance(data, list) and len(data) > 0, "updates/kebab.json must be a non-empty JSON array"
+
+          for i, entry in enumerate(data):
+              assert isinstance(entry.get("datetime"), int) and entry["datetime"] > 0, f"[{i}] invalid datetime"
+              assert isinstance(entry.get("type"), str) and entry["type"], f"[{i}] missing type"
+              assert isinstance(entry.get("version"), str) and entry["version"], f"[{i}] missing version"
+              files = entry.get("files")
+              assert isinstance(files, list) and len(files) >= 1, f"[{i}] files must be non-empty list"
+              for f in files:
+                  assert isinstance(f.get("filename"), str) and f["filename"].endswith(".zip"), f"[{i}] invalid filename"
+                  assert re.fullmatch(r"[0-9a-fA-F]{64}", str(f.get("sha256", ""))), f"[{i}] invalid sha256"
+                  assert isinstance(f.get("size"), int) and f["size"] > 0, f"[{i}] invalid size"
+                  assert str(f.get("url", "")).startswith("https://"), f"[{i}] url must start with https://"
+          print(f"PASS: updates/kebab.json valid ({len(data)} build(s))")
+          PY
+
+      - name: Syntax-check Python scripts
+        run: |
+          python3 -m py_compile verify_ota.py scripts/generate_ota_json.py
+          echo "PASS: Python scripts syntax OK"
+
+      - name: Security & secret leak check
+        run: |
+          set -euo pipefail
+          BAD_FILES=$(git ls-files | grep -E '\.(pk8|pem|x509|key|jks|keystore|p12|pfx|zip|img|log)$' || true)
+          if [ -n "$BAD_FILES" ]; then
+            echo "ERROR: Forbidden key/binary/log files tracked in git:"
+            echo "$BAD_FILES"
+            exit 1
+          fi
+          if git grep -n -E 'BEGIN (RSA |EC |OPENSSH |ENCRYPTED )?PRIVATE KEY|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}' -- ':!.github/workflows/ci.yml'; then
+            echo "ERROR: Potential secret or private key detected!"
+            exit 1
+          fi
+          echo "PASS: No secrets or forbidden files tracked"
