@@ -1,0 +1,302 @@
+diff --git a/services/audiopolicy/engine/common/src/EngineBase.cpp b/services/audiopolicy/engine/common/src/EngineBase.cpp
+index 5f03b10..76b4dd2 100644
+--- a/services/audiopolicy/engine/common/src/EngineBase.cpp
++++ b/services/audiopolicy/engine/common/src/EngineBase.cpp
+@@ -310,6 +310,33 @@ engineConfig::ParsingResult EngineBase::processParsingResult(
+                 std::end(result.parsedConfig->productStrategies),
+                 std::begin(gOrderedSystemStrategies), std::end(gOrderedSystemStrategies));
+ 
++    // Keep the character tracks on the system sound route, with their own capped curve.
++    // Only the tagged sonification track matches. The BlueOS apps apply the user's gain.
++    auto &strategies = result.parsedConfig->productStrategies;
++    auto &groups = result.parsedConfig->volumeGroups;
++    const char *characterGroup = "blueos_character";
++    const auto systemStrategy = std::find_if(strategies.begin(), strategies.end(),
++            [](const auto &strategy) {
++                return std::any_of(strategy.attributesGroups.begin(), strategy.attributesGroups.end(),
++                        [](const auto &group) { return group.stream == AUDIO_STREAM_SYSTEM; });
++            });
++    if (systemStrategy != strategies.end() &&
++            std::none_of(groups.begin(), groups.end(),
++                    [characterGroup](const auto &group) { return group.name == characterGroup; })) {
++        const audio_attributes_t characterAttributes = {
++                AUDIO_CONTENT_TYPE_UNKNOWN, AUDIO_USAGE_ASSISTANCE_SONIFICATION,
++                AUDIO_SOURCE_INVALID, AUDIO_FLAG_NONE, "blueos_character"};
++        systemStrategy->attributesGroups.insert(systemStrategy->attributesGroups.begin(),
++                {AUDIO_STREAM_DEFAULT, characterGroup, {characterAttributes}});
++        groups.push_back({characterGroup, 1, 15, {
++                {"DEVICE_CATEGORY_SPEAKER", {{0, -600}, {100, -600}}},
++                {"DEVICE_CATEGORY_HEADSET", {{0, -2100}, {100, -2100}}},
++                {"DEVICE_CATEGORY_EARPIECE", {{0, -1200}, {100, -1200}}},
++                {"DEVICE_CATEGORY_EXT_MEDIA", {{0, -1800}, {100, -1800}}},
++                {"DEVICE_CATEGORY_HEARING_AID", {{0, -2200}, {100, -2200}}},
++        }});
++    }
++
+     engineConfig::VolumeGroup defaultVolumeConfig;
+     engineConfig::VolumeGroup defaultSystemVolumeConfig;
+     for (auto &volumeConfig : result.parsedConfig->volumeGroups) {
+diff --git a/services/audiopolicy/service/AudioPolicyInterfaceImpl.cpp b/services/audiopolicy/service/AudioPolicyInterfaceImpl.cpp
+index 9917334..04fd309 100644
+--- a/services/audiopolicy/service/AudioPolicyInterfaceImpl.cpp
++++ b/services/audiopolicy/service/AudioPolicyInterfaceImpl.cpp
+@@ -90,6 +90,20 @@ namespace {
+ constexpr auto PERMISSION_HARD_DENIED = permission::PermissionChecker::PERMISSION_HARD_DENIED;
+ constexpr auto PERMISSION_GRANTED = permission::PermissionChecker::PERMISSION_GRANTED;
+ 
++bool canUseBlueOSCharacterTag(const audio_attributes_t& attr, uid_t uid,
++                             const IPermissionProvider& provider) {
++    if (attr.usage != AUDIO_USAGE_ASSISTANCE_SONIFICATION ||
++            strcmp(attr.tags, "blueos_character") != 0 ||
++            !provider.checkPermission(WRITE_SECURE_SETTINGS, uid).value_or(false)) {
++        return false;
++    }
++    // Resolve the package from the verified UID so an arbitrary caller cannot claim this tag.
++    const auto packages = provider.getPackagesForUid(uid);
++    if (!packages.has_value() || packages->size() != 1) return false;
++    const auto& package = packages->front();
++    return package == "com.android.launcher3" || package == "com.android.wallpaper";
++}
++
+ bool mustAnonymizeBluetoothAddress(const AttributionSourceState& attributionSource,
+                                    const IPermissionProvider& provider) {
+     switch(multiuser_get_app_id(attributionSource.uid)) {
+@@ -437,7 +451,8 @@ Status AudioPolicyService::getOutputForAttr(const media::audio::common::AudioAtt
+                 CHECK_PERM(MODIFY_AUDIO_ROUTING, attributionSource.uid) ||
+                 CHECK_PERM(CALL_AUDIO_INTERCEPTION, attributionSource.uid) ||
+                 CHECK_PERM(CAPTURE_MEDIA_OUTPUT, attributionSource.uid) ||
+-                CHECK_PERM(CAPTURE_VOICE_COMMUNICATION_OUTPUT, attributionSource.uid));
++                CHECK_PERM(CAPTURE_VOICE_COMMUNICATION_OUTPUT, attributionSource.uid) ||
++                canUseBlueOSCharacterTag(attr, attributionSource.uid, getPermissionProvider()));
+         if (!audioAttributesTagsAllowed) {
+             ALOGE("%s: permission denied: audio attributes tags not allowed for uid %d pid %d",
+                   __func__, attributionSource.uid, attributionSource.pid);
+diff --git a/services/camera/libcameraservice/Android.bp b/services/camera/libcameraservice/Android.bp
+index 362a390..9d23343 100644
+--- a/services/camera/libcameraservice/Android.bp
++++ b/services/camera/libcameraservice/Android.bp
+@@ -143,6 +143,7 @@ cc_library {
+         "common/Camera2ClientBase.cpp",
+         "common/CameraDeviceBase.cpp",
+         "common/CameraOfflineSessionBase.cpp",
++        "common/CameraProviderExtension.cpp",
+         "common/CameraProviderManager.cpp",
+         "common/FrameProcessorBase.cpp",
+         "common/hidl/HidlProviderInfo.cpp",
+@@ -243,7 +244,15 @@ cc_library {
+         "-Wextra",
+         "-Werror",
+         "-Wno-ignored-qualifiers",
+-    ],
++    ] + select(soong_config_variable("libcameraservice", "ext_lib"), {
++        any @ flag_val: ["-DTARGET_PROVIDES_CAMERA_PROVIDER_EXT_LIB"],
++        default: [],
++    }),
++
++    whole_static_libs: select(soong_config_variable("libcameraservice", "ext_lib"), {
++        any @ flag_val: [flag_val],
++        default: ["libcameraservice_ext_lib"],
++    }),
+ }
+ 
+ cc_library_static {
+@@ -342,3 +351,11 @@ genrule {
+         "statslog_framework.cpp",
+     ],
+ }
++
++cc_library_static {
++    name: "libcameraservice_ext_lib",
++    srcs: [
++        "common/CameraProviderExtension.cpp",
++    ],
++    export_include_dirs: ["."],
++}
+diff --git a/services/camera/libcameraservice/common/CameraProviderExtension.cpp b/services/camera/libcameraservice/common/CameraProviderExtension.cpp
+new file mode 100644
+index 0000000..65435a4
+--- /dev/null
++++ b/services/camera/libcameraservice/common/CameraProviderExtension.cpp
+@@ -0,0 +1,39 @@
++/*
++ * Copyright 2024 The LibreMobileOS Foundation
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++#include "common/CameraProviderExtension.h"
++
++__attribute__((weak)) bool supportsTorchStrengthControlExt() {
++    return false;
++}
++
++__attribute__((weak)) int32_t getTorchDefaultStrengthLevelExt() {
++    // Without extension, assume only one level of torch strength
++    return 1;
++}
++
++__attribute__((weak)) int32_t getTorchMaxStrengthLevelExt() {
++    // Without extension, assume only one level of torch strength
++    return 1;
++}
++
++__attribute__((weak)) int32_t getTorchStrengthLevelExt() {
++    return 0;
++}
++
++__attribute__((weak)) void setTorchStrengthLevelExt(__unused int32_t torchStrength, __unused bool enabled) {
++    // Nothing
++}
+diff --git a/services/camera/libcameraservice/common/CameraProviderExtension.h b/services/camera/libcameraservice/common/CameraProviderExtension.h
+new file mode 100644
+index 0000000..693400b
+--- /dev/null
++++ b/services/camera/libcameraservice/common/CameraProviderExtension.h
+@@ -0,0 +1,23 @@
++/*
++ * Copyright 2024 The LibreMobileOS Foundation
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++#include <stdint.h>
++
++extern bool supportsTorchStrengthControlExt();
++extern int32_t getTorchDefaultStrengthLevelExt();
++extern int32_t getTorchMaxStrengthLevelExt();
++extern int32_t getTorchStrengthLevelExt();
++extern void setTorchStrengthLevelExt(int32_t torchStrength, bool enabled);
+diff --git a/services/camera/libcameraservice/common/CameraProviderManager.cpp b/services/camera/libcameraservice/common/CameraProviderManager.cpp
+index cfa8e6d..d9191fa 100644
+--- a/services/camera/libcameraservice/common/CameraProviderManager.cpp
++++ b/services/camera/libcameraservice/common/CameraProviderManager.cpp
+@@ -57,6 +57,8 @@
+ #include "device3/ZoomRatioMapper.h"
+ #include "utils/Utils.h"
+ 
++#include "common/CameraProviderExtension.h"
++
+ namespace android {
+ 
+ using namespace ::android::hardware::camera;
+@@ -581,7 +583,15 @@ status_t CameraProviderManager::getTorchStrengthLevel(const std::string &id,
+     auto deviceInfo = findDeviceInfoLocked(id);
+     if (deviceInfo == nullptr) return NAME_NOT_FOUND;
+ 
+-    return deviceInfo->getTorchStrengthLevel(torchStrength);
++    // Use the extension only for the camera that has flash unit
++    // Otherwise fallback to the default impl.
++    if (deviceInfo->hasFlashUnit() && supportsTorchStrengthControlExt()) {
++        int32_t strength = getTorchStrengthLevelExt();
++        *torchStrength = strength;
++        return OK;
++    } else {
++        return deviceInfo->getTorchStrengthLevel(torchStrength);
++    }
+ }
+ 
+ status_t CameraProviderManager::turnOnTorchWithStrengthLevel(const std::string &id,
+@@ -591,7 +601,28 @@ status_t CameraProviderManager::turnOnTorchWithStrengthLevel(const std::string &
+     auto deviceInfo = findDeviceInfoLocked(id);
+     if (deviceInfo == nullptr) return NAME_NOT_FOUND;
+ 
+-    return deviceInfo->turnOnTorchWithStrengthLevel(torchStrength);
++    // Use the extension only for the camera that has flash unit
++    // Otherwise fallback to the default impl.
++    if (deviceInfo->hasFlashUnit() && supportsTorchStrengthControlExt()) {
++        // Return BAD_VALUE if the strength is not in the supported
++        // range.
++        if (torchStrength <= 0 || torchStrength > getTorchMaxStrengthLevelExt()) {
++            ALOGE("%s: Invalid torch strength level %d", __FUNCTION__, torchStrength);
++            return BAD_VALUE;
++        }
++
++        status_t res = deviceInfo->setTorchMode(torchStrength > 0);
++        if (res != OK) {
++            ALOGE("%s: Failed to turn on torch for camera %s: %d",
++                    __FUNCTION__, id.c_str(), res);
++            return res;
++        }
++        setTorchStrengthLevelExt(torchStrength, true);
++        deviceInfo->mTorchStrengthLevel = torchStrength;
++        return OK;
++    } else {
++        return deviceInfo->turnOnTorchWithStrengthLevel(torchStrength);
++    }
+ }
+ 
+ bool CameraProviderManager::shouldSkipTorchStrengthUpdate(const std::string &id,
+@@ -615,7 +646,13 @@ int32_t CameraProviderManager::getTorchDefaultStrengthLevel(const std::string &i
+     auto deviceInfo = findDeviceInfoLocked(id);
+     if (deviceInfo == nullptr) return NAME_NOT_FOUND;
+ 
+-    return deviceInfo->mTorchDefaultStrengthLevel;
++    // Use the extension only for the camera that has flash unit
++    // Otherwise fallback to the default impl.
++    if (deviceInfo->hasFlashUnit() && supportsTorchStrengthControlExt()) {
++        return getTorchDefaultStrengthLevelExt();
++    } else {
++        return deviceInfo->mTorchDefaultStrengthLevel;
++    }
+ }
+ 
+ bool CameraProviderManager::supportSetTorchMode(const std::string &id) const {
+@@ -679,7 +716,15 @@ status_t CameraProviderManager::setTorchMode(const std::string &id, bool enabled
+     }
+     saveRef(DeviceMode::TORCH, deviceInfo->mId, halCameraProvider);
+ 
+-    return deviceInfo->setTorchMode(enabled);
++    res = deviceInfo->setTorchMode(enabled);
++    if (deviceInfo->hasFlashUnit() && supportsTorchStrengthControlExt() &&
++            (res == OK || !enabled)) {
++        // Need to reset torch strength back to default when torch is turned off
++        int32_t defaultLevel = getTorchDefaultStrengthLevelExt();
++        setTorchStrengthLevelExt(defaultLevel, enabled);
++        deviceInfo->mTorchStrengthLevel = defaultLevel;
++    }
++    return res;
+ }
+ 
+ status_t CameraProviderManager::setUpVendorTags() {
+@@ -1732,8 +1777,8 @@ status_t CameraProviderManager::ProviderInfo::DeviceInfo3::fixupTorchStrengthTag
+     status_t res = OK;
+     auto& c = mCameraCharacteristics;
+     auto flashInfoStrengthDefaultLevelEntry = c.find(ANDROID_FLASH_INFO_STRENGTH_DEFAULT_LEVEL);
+-    if (flashInfoStrengthDefaultLevelEntry.count == 0) {
+-        int32_t flashInfoStrengthDefaultLevel = 1;
++    if (flashInfoStrengthDefaultLevelEntry.count == 0 || supportsTorchStrengthControlExt()) {
++        int32_t flashInfoStrengthDefaultLevel = getTorchDefaultStrengthLevelExt();
+         res = c.update(ANDROID_FLASH_INFO_STRENGTH_DEFAULT_LEVEL,
+                 &flashInfoStrengthDefaultLevel, 1);
+         if (res != OK) {
+@@ -1743,8 +1788,8 @@ status_t CameraProviderManager::ProviderInfo::DeviceInfo3::fixupTorchStrengthTag
+         }
+     }
+     auto flashInfoStrengthMaximumLevelEntry = c.find(ANDROID_FLASH_INFO_STRENGTH_MAXIMUM_LEVEL);
+-    if (flashInfoStrengthMaximumLevelEntry.count == 0) {
+-        int32_t flashInfoStrengthMaximumLevel = 1;
++    if (flashInfoStrengthMaximumLevelEntry.count == 0 || supportsTorchStrengthControlExt()) {
++        int32_t flashInfoStrengthMaximumLevel = getTorchMaxStrengthLevelExt();
+         res = c.update(ANDROID_FLASH_INFO_STRENGTH_MAXIMUM_LEVEL,
+                 &flashInfoStrengthMaximumLevel, 1);
+         if (res != OK) {

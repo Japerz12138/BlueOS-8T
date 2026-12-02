@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <remote name="gitlab" fetch="https://gitlab.com/" />
+  <project path="hardware/dolby" name="oplus-kona/android_hardware_dolby" remote="github" revision="lineage-24.0" />
+  <project path="vendor/oneplus/camera" name="oliwierek.ok/vendor-oneplus-camera" remote="gitlab" revision="fifteen" />
+</manifest>

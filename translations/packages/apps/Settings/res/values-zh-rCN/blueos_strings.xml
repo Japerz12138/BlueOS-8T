@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BlueOS settings (Simplified Chinese) -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="blueos_boot_animation_title">开机动画</string>
+    <string-array name="blueos_boot_animation_entries">
+        <item>跟随系统主题</item>
+        <item>BlueOS 浅色</item>
+        <item>BlueOS 深色</item>
+        <item>经典 浅色</item>
+        <item>经典 深色</item>
+    </string-array>
+
+    <string name="blueos_font_title">系统字体</string>
+    <string-array name="blueos_font_entries">
+        <item>Nunito · BlueOS</item>
+        <item>Google Sans Flex · Android</item>
+        <item>M PLUS Rounded 1c</item>
+        <item>Comfortaa</item>
+        <item>Manrope</item>
+        <item>Rubik</item>
+    </string-array>
+    <string name="blueos_font_reboot_title">重启以切换字体</string>
+    <string name="blueos_font_reboot_message">重启手机后，新字体将在全系统生效。</string>
+    <string name="blueos_font_reboot_now">立即重启</string>
+    <string name="blueos_font_reboot_later">稍后</string>
+
+    <string name="blueos_about_header_logo">BlueOS</string>
+    <string name="blueos_about_header_version">版本 <xliff:g id="blueos_version" example="1.0">%1$s</xliff:g> · Android <xliff:g id="android_version" example="17">%2$s</xliff:g></string>
+
+    <string name="blueos_easter_egg_title">老师，被你发现啦！</string>
+    <string name="blueos_easter_egg_hint">点击屏幕</string>
+
+    <string name="blueos_lock_sound_title">锁屏音效</string>
+    <string-array name="blueos_lock_sound_entries">
+        <item>淡出</item>
+        <item>开门</item>
+        <item>轻弹</item>
+        <item>火花</item>
+        <item>启动</item>
+        <item>Android 原生</item>
+    </string-array>
+
+    <string name="blueos_touch_sound_title">触摸音效</string>
+    <string-array name="blueos_touch_sound_entries">
+        <item>BlueOS</item>
+        <item>棋子</item>
+        <item>Android 原生</item>
+    </string-array>
+
+    <string name="blueos_assets_title">角色资源文件</string>
+    <string name="blueos_assets_intro_title">如何获取资源</string>
+    <string name="blueos_assets_intro">本固件不内置《蔚蓝档案》游戏资源。可直接使用的资源包（阿罗娜、普拉娜、语音、音效、3D Q版小人、纪念大厅、壁纸及开机尾声 arona.zip / plana.zip）可在 Telegram 频道 https://t.me/BlueOSfirmware 获取。\n\n选择下载好的文件夹或 .zip 压缩包，BlueOS 将在本地自动识别、校验并导入。</string>
+    <string name="blueos_assets_tg_btn">打开 @BlueOSfirmware</string>
+    <string name="blueos_assets_h_add">添加文件</string>
+    <string name="blueos_assets_h_manage">管理</string>
+    <string name="blueos_assets_folder">选择文件夹</string>
+    <string name="blueos_assets_folder_d">已解压的文件夹 — 自动识别角色、Q版小人、大厅、壁纸与开机尾声</string>
+    <string name="blueos_assets_zip">选择 .zip 压缩包</string>
+    <string name="blueos_assets_zip_d">完整资源包或独立开机尾声包（arona.zip / plana.zip）</string>
+    <string name="blueos_assets_again_d">重新打开上次选择的文件夹或压缩包</string>
+    <string name="blueos_assets_status_empty">尚未添加角色资源文件</string>
+    <string name="blueos_assets_status_installed">已安装到本机</string>
+    <string name="blueos_assets_apply">重启手机</string>
+    <string name="blueos_assets_delete">移除已添加的文件</string>
+    <string name="blueos_assets_del_pick_d">单独移除角色、Q版小人、大厅、壁纸或开机尾声</string>
+    <string name="blueos_assets_del_all_d">清空所有已导入的 BlueOS 角色资源</string>
+    <string name="blueos_assets_added_now">本次已添加文件数：<xliff:g id="count" example="72">%d</xliff:g></string>
+    <string name="blueos_assets_searching">正在查找文件…</string>
+    <string name="blueos_assets_copying">正在复制并校验…</string>
+    <string name="blueos_assets_desk">正在从办公室场景中提取课桌…</string>
+    <string name="blueos_assets_error">操作失败：<xliff:g id="error" example="no space">%s</xliff:g></string>
+    <string name="blueos_assets_none">未找到所需文件（例如 arona_spr.skel、arona_spr.atlas、arona_spr.png 或 NP0035_spr.*）。完整文件列表请查看 GitHub BlueOS 源码中的 ASSETS-files.txt。</string>
+    <string name="blueos_assets_desk_cut">已从办公室场景提取</string>
+    <string name="blueos_assets_of"><xliff:g id="found" example="40">%1$d</xliff:g> / <xliff:g id="all" example="47">%2$d</xliff:g></string>
+    <string name="blueos_assets_odd">与校验清单不一致的文件数：<xliff:g id="count" example="3">%d</xliff:g>，可能来自其他游戏版本，部分功能可能异常。</string>
+    <string name="blueos_assets_done">请重启手机：重启后角色将出现在锁屏与小部件列表中，可在“壁纸和样式 → 角色”中配置；游戏铃声、通知音和闹钟音已添加到系统声音列表。</string>
+    <string name="blueos_assets_deleted">已移除添加的文件，请重启手机。Ringtones、Notifications 和 Alarms 文件夹中的 BlueOS 音频将保留，可在文件管理中手动删除。</string>
+    <string name="blueos_assets_g_arona">阿罗娜</string>
+    <string name="blueos_assets_g_arona_voice">阿罗娜语音</string>
+    <string name="blueos_assets_g_sfx">表情音效</string>
+    <string name="blueos_assets_g_desk">课桌</string>
+    <string name="blueos_assets_g_plana">普拉娜</string>
+    <string name="blueos_assets_chibi">Q版小人：<xliff:g id="count" example="4">%d</xliff:g></string>
+    <string name="blueos_assets_chibi_voice">Q版语音：<xliff:g id="count" example="3">%d</xliff:g></string>
+    <string name="blueos_assets_lobby">纪念大厅：<xliff:g id="count" example="2">%d</xliff:g></string>
+    <string name="blueos_assets_lobby_voice">大厅语音：<xliff:g id="count" example="2">%d</xliff:g></string>
+    <string name="blueos_assets_chibi_skipped">已跳过 .glb 文件：<xliff:g id="count" example="2">%d</xliff:g>（缺少咖啡厅动作或不是带骨骼的 3D 模型）。</string>
+    <string name="blueos_assets_g_plana_voice">普拉娜语音</string>
+    <string name="blueos_assets_g_ui">锁屏与触摸音效</string>
+    <string name="blueos_assets_g_ringtones">来电铃声</string>
+    <string name="blueos_assets_g_notifications">通知音效</string>
+    <string name="blueos_assets_g_alarms">闹钟音效</string>
+    <string name="blueos_assets_pick_title">选择要添加的内容</string>
+    <string name="blueos_assets_pick_add">添加</string>
+    <string name="blueos_assets_pick_add_count">添加（<xliff:g id="count" example="5">%d</xliff:g>）</string>
+    <string name="blueos_assets_pick_add_all">全部添加</string>
+    <string name="blueos_assets_pick_all">全选</string>
+    <string name="blueos_assets_pick_none">全不选</string>
+    <string name="blueos_assets_pick_summary">已选：<xliff:g id="picked" example="4">%1$d</xliff:g> / <xliff:g id="total" example="12">%2$d</xliff:g></string>
+    <string name="blueos_assets_have">已添加</string>
+    <string name="blueos_assets_p_arona">阿罗娜：模型、语音、表情音效、课桌</string>
+    <string name="blueos_assets_p_plana">普拉娜：模型与语音</string>
+    <string name="blueos_assets_p_ui">BlueOS 音效：锁屏与触摸</string>
+    <string name="blueos_assets_p_melodies">铃声、通知音、闹钟音</string>
+    <string name="blueos_assets_k_boot_finale">开机尾声</string>
+    <string name="blueos_assets_boot_finale">开机尾声：<xliff:g id="names" example="Arona, Plana">%s</xliff:g></string>
+    <string name="blueos_assets_boot_finale_bad">已跳过开机尾声包：未找到 desc.txt 与动画帧</string>
+    <string name="blueos_assets_k_chibi">Q版小人</string>
+    <string name="blueos_assets_k_chibi_voice">Q版语音</string>
+    <string name="blueos_assets_k_lobby">纪念大厅</string>
+    <string name="blueos_assets_k_lobby_voice">大厅语音</string>
+    <string name="blueos_assets_k_lobby_music">大厅音乐</string>
+    <string name="blueos_assets_k_wallpapers">BlueOS 壁纸</string>
+    <string name="blueos_assets_wallpapers">壁纸：<xliff:g id="count" example="22">%d</xliff:g> 张（壁纸和样式 → BlueOS）</string>
+    <string name="blueos_assets_del_title">移除角色资源</string>
+    <string name="blueos_assets_del_msg">要移除所有已添加的文件（共 <xliff:g id="count" example="72">%d</xliff:g> 个），还是手动选择移除项？每一项都会连同对应语音一并移除。</string>
+    <string name="blueos_assets_del_all">全部移除</string>
+    <string name="blueos_assets_del_pick">手动选择</string>
+    <string name="blueos_assets_del_pick_title">选择要移除的内容</string>
+    <string name="blueos_assets_del_do">移除</string>
+    <string name="blueos_assets_deleted_some">已移除：<xliff:g id="count" example="3">%d</xliff:g> 项，请重启手机。</string>
+    <string name="blueos_assets_again">从“<xliff:g id="name" example="BlueOS files.zip">%s</xliff:g>”继续添加</string>
+    <string name="blueos_assets_again_gone">无法读取该文件夹或压缩包（可能已移动或删除），请重新选择。</string>
+
+    <string name="blueos_thanks_title">致谢名单</string>
+    <string name="blueos_thanks_summary">支持和帮助过 BlueOS 的朋友们</string>
+    <string name="blueos_thanks_intro">BlueOS 由作者在业余时间独立开发，感谢以下所有支持与帮助过本项目的朋友！</string>
+    <string name="blueos_thanks_donors">项目赞助者</string>
+    <string name="blueos_thanks_helpers">贡献与协助</string>
+    <string name="blueos_thanks_support">支持 BlueOS</string>
+    <string name="blueos_thanks_support_row">支持本项目</string>
+    <string name="blueos_thanks_empty">列表暂时为空。</string>
+    <string name="blueos_thanks_updated">名单在线获取，无需更新系统即可显示最新致谢。</string>
+    <string name="blueos_thanks_offline">无法更新名单，当前显示 %1$s 保存的本地缓存。</string>
+    <string name="blueos_thanks_failed">加载失败，请检查网络连接后重试。</string>
+    <string name="blueos_page_back">返回</string>
+
+    <string name="blueos_backup_title">BlueOS 设置备份与恢复</string>
+    <string name="blueos_backup_summary">导出或迁移所有 BlueOS 个性化配置</string>
+    <string name="blueos_backup_intro">将所有 BlueOS 设置保存到单个文件中，包括配色、时钟、角色、小部件、天气、大厅、Q版小人与果冻壁纸设置，方便重置后恢复或迁移至其他手机（不含壁纸与角色资源文件）。</string>
+    <string name="blueos_backup_save">保存到文件</string>
+    <string name="blueos_backup_save_d">自定义保存位置</string>
+    <string name="blueos_backup_load">从文件恢复</string>
+    <string name="blueos_backup_load_d">使用文件中的配置覆盖当前 BlueOS 设置</string>
+    <string name="blueos_backup_file">BlueOS-settings-<xliff:g id="date">%1$s</xliff:g></string>
+    <string name="blueos_backup_saved">已完成，共保存 <xliff:g id="count">%1$d</xliff:g> 项设置。</string>
+    <string name="blueos_backup_loaded">已完成，共恢复 <xliff:g id="count">%1$d</xliff:g> 项设置。</string>
+    <string name="blueos_backup_error">操作出错：<xliff:g id="error">%1$s</xliff:g></string>
+    <string name="blueos_backup_not_ours">这不是有效的 BlueOS 设置备份文件。</string>
+    <string name="blueos_backup_confirm">确定要用文件（<xliff:g id="from">%1$s</xliff:g>）中的配置覆盖当前 BlueOS 设置吗？建议先备份当前配置。</string>
+    <string name="blueos_backup_replace">覆盖</string>
+
+    <string name="blueos_cat_gestures_title">BlueOS 手势与小窗</string>
+    <string name="blueos_cat_gestures_summary">悬浮小窗、侧边栏与长按返回三项快捷动作</string>
+    <string name="blueos_cat_gestures_keywords">小窗, 悬浮窗, 侧边栏, 返回手势, 快捷动作, 边缘手势</string>
+    <string name="blueos_cat_island_title">灵动岛</string>
+    <string name="blueos_cat_island_summary">围绕前摄显示通话、音乐、计时器、录屏与关闭手势</string>
+    <string name="blueos_cat_island_keywords">灵动岛, 胶囊, 通话, 音乐, 计时器, 录屏, 强制关闭</string>
+    <string name="blueos_cat_display_colors_title">BlueOS 配色、模糊与标签</string>
+    <string name="blueos_cat_display_colors_summary">壁纸模糊与压暗、可读性保护、图标名称与息屏显示</string>
+    <string name="blueos_cat_display_colors_keywords">模糊, 压暗, 标签, 应用名, 小部件, 图标, 光环, 开机尾声</string>
+    <string name="blueos_cat_display_motion_title">BlueOS 动画与动态感应</string>
+    <string name="blueos_cat_display_motion_summary">丝滑应用过渡、倾斜视差、惯性与跌落/摇晃反应</string>
+    <string name="blueos_cat_display_motion_keywords">动画, 丝滑, 应用切换, 倾斜, 惯性</string>
+
+    <string name="blueos_hub_title">BlueOS 个性化</string>
+    <string name="blueos_hub_summary">外观美化、灵动岛、角色陪伴、手势小窗与备份</string>
+    <string name="blueos_hub_cat_appearance">外观与屏幕</string>
+    <string name="blueos_hub_cat_island">灵动岛与通知</string>
+    <string name="blueos_hub_cat_characters">角色陪伴与声音</string>
+    <string name="blueos_hub_cat_gestures">手势、小窗与动画</string>
+    <string name="blueos_hub_cat_system">BlueOS 系统</string>
+    <string name="blueos_cat_lock_clock_title">BlueOS 时钟与光环</string>
+    <string name="blueos_cat_lock_clock_summary">数字大小、动态光环与锁屏文案</string>
+    <string name="blueos_cat_lock_clock_keywords">时钟, 光环, 锁屏, 时钟大小</string>
+    <string name="blueos_cat_home_title">BlueOS 小部件、图标与均衡器</string>
+    <string name="blueos_cat_home_summary">卡片模糊与透明度、图标圆角、壁纸均衡器</string>
+    <string name="blueos_cat_home_keywords">小部件, 卡片, 图标, 圆角, 均衡器, 动态效果</string>
+    <string name="blueos_cat_weather_title">实时屏幕天气</string>
+    <string name="blueos_cat_weather_summary">城市、小部件以及壁纸上的动态雨雪晴天效果</string>
+    <string name="blueos_cat_weather_keywords">天气, 下雨, 下雪, 城市, 壁纸</string>
+    <string name="blueos_cat_jelly_title">果冻壁纸效果</string>
+    <string name="blueos_cat_jelly_summary">选中的壁纸区域会随触摸与机身倾斜产生弹性晃动</string>
+    <string name="blueos_cat_jelly_keywords">果冻, 壁纸, 晃动, 特效</string>
+    <string name="blueos_cat_arona_title">阿罗娜与普拉娜</string>
+    <string name="blueos_cat_arona_summary">锁屏陪伴角色、触摸互动、台词回应与桌面小部件</string>
+    <string name="blueos_cat_arona_keywords">阿罗娜, 普拉娜, 陪伴, 角色, 锁屏, 小部件</string>
+    <string name="blueos_cat_sound_title">BlueOS 角色音量与语音</string>
+    <string name="blueos_cat_sound_summary">独立角色音量、阿罗娜、纪念大厅与Q版小人音效</string>
+    <string name="blueos_cat_sound_keywords">角色音量, 声音, 语音, 阿罗娜, 普拉娜, Q版, 大厅</string>
+    <string name="blueos_cat_lobby_title">动态纪念大厅</string>
+    <string name="blueos_cat_lobby_summary">在锁屏界面右滑即可进入动态纪念大厅</string>
+    <string name="blueos_cat_lobby_keywords">大厅, 纪念大厅, 锁屏</string>
+    <string name="blueos_cat_chibi_title">桌面 3D Q版小人</string>
+    <string name="blueos_cat_chibi_summary">会在桌面小部件上散步、坐下互动的小角色</string>
+    <string name="blueos_cat_chibi_keywords">Q版, 3D, 桌面, 小部件</string>
+    <string name="blueos_cat_assets_summary">导入或移除阿罗娜、普拉娜、Q版、大厅与壁纸文件</string>
+    <string name="blueos_cat_assets_keywords">角色文件, 阿罗娜, 普拉娜, Q版, 大厅, 资源</string>
+    <string name="blueos_cat_boot_system_title">开机尾声与解锁</string>
+    <string name="blueos_cat_boot_system_summary">自定义开机动画结尾与人脸解锁设置</string>
+    <string name="blueos_cat_boot_system_keywords">开机尾声, 开机动画, 人脸解锁</string>
+    <string name="blueos_thanks_device_group">OnePlus 8T 维护与致谢</string>
+    <string name="blueos_thanks_maintainer_role">OnePlus 8T 维护者</string>
+    <string name="blueos_thanks_antigravity_role">适配、汉化与调试协助</string>
+</resources>

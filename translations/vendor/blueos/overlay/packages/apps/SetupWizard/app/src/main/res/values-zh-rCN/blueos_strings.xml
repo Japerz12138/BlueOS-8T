@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="services_help_improve_cm">帮助改进 LineageOS</string>
+    <string name="services_metrics_label">自动向 BlueOS 所基于的 LineageOS 项目发送匿名使用统计数据，以<xliff:g id="name" example="帮助改进 LineageOS">%1$s</xliff:g>。</string>
+</resources>

@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="blueos_widget_arona">阿罗娜</string>
+    <string name="blueos_widget_character">角色</string>
+    <string name="blueos_widget_weather">天气</string>
+    <string name="blueos_arona_waiting">在等你呢</string>
+    <string name="blueos_arona_listening">正在听歌 ♪</string>
+    <string name="blueos_arona_sleeping">睡着了</string>
+    <string name="blueos_arona_pat_me">摸摸头</string>
+    <string name="blueos_arona_shh">嘘…</string>
+    <string name="blueos_weather_feels">体感 %1$s</string>
+    <string name="blueos_weather_none">暂无天气数据</string>
+    <string name="blueos_weather_none_hint">选择城市：壁纸和样式 → 天气</string>
+    <string name="blueos_weather_clear">晴</string>
+    <string name="blueos_weather_cloudy">多云</string>
+    <string name="blueos_weather_rain">雨</string>
+    <string name="blueos_weather_snow">雪</string>
+    <string name="blueos_weather_storm">雷暴</string>
+    <string name="blueos_weather_partly">局部多云</string>
+    <string name="blueos_weather_overcast">阴</string>
+    <string name="blueos_weather_fog">雾</string>
+    <string-array name="blueos_arona_phr_morning">
+        <item>早上好！|早餐很重要哦</item>
+        <item>醒啦|准备开始工作！</item>
+        <item>草莓牛奶时间|美好早晨的开始</item>
+    </string-array>
+    <string-array name="blueos_arona_phr_day">
+        <item>在等你呢|摸摸头</item>
+        <item>整理文件中|好多呀…</item>
+        <item>随时待命|点我一下</item>
+        <item>想你啦|来打个招呼吧</item>
+        <item>喝草莓牛奶中|老师也要吗？</item>
+    </string-array>
+    <string-array name="blueos_arona_phr_evening">
+        <item>在等你呢|今天过得怎么样？</item>
+        <item>休息中|摸摸头</item>
+        <item>阅读报告中|快写完啦…</item>
+    </string-array>
+    <string-array name="blueos_arona_phr_night">
+        <item>睡着了|嘘…</item>
+        <item>做梦中|…草莓牛奶…</item>
+        <item>打盹中|别吵醒她</item>
+    </string-array>
+    <string-array name="blueos_arona_phr_music">
+        <item>正在听歌 ♪|真好听！</item>
+        <item>跟着摇摆 ♪|虽然没踩点但很有感觉</item>
+    </string-array>
+    <string name="blueos_widget_plana">普拉娜</string>
+    <string name="blueos_arona_desk">在书桌前</string>
+    <string name="blueos_arona_desk_hint">晃着小脚</string>
+    <string-array name="blueos_arona_phr_desk">
+        <item>休息时间！|老师，陪我歇会儿吧</item>
+        <item>值班中|夏莱一切正常</item>
+        <item>在等老师|我就在这里哦</item>
+        <item>小憩一下|喝点草莓牛奶…</item>
+        <item>守护书桌中|重要任务！</item>
+    </string-array>
+    <string-array name="blueos_plana_phr_morning">
+        <item>早上好，老师|所有系统正常</item>
+        <item>连接已确认|准备开始工作</item>
+        <item>等待指示|从哪里开始？</item>
+    </string-array>
+    <string-array name="blueos_plana_phr_day">
+        <item>待命中|点我</item>
+        <item>分析任务中|任务很多</item>
+        <item>观察中|…感受到了视线</item>
+        <item>核对日程中|一切按计划进行</item>
+    </string-array>
+    <string-array name="blueos_plana_phr_evening">
+        <item>待命中|今天过得如何？</item>
+        <item>休息中|可以摸摸头</item>
+        <item>撰写报告中|即将完成</item>
+    </string-array>
+    <string-array name="blueos_plana_phr_night">
+        <item>睡着了|嘘…</item>
+        <item>休眠模式|请勿唤醒</item>
+        <item>小憩中|…</item>
+    </string-array>
+    <string-array name="blueos_plana_phr_music">
+        <item>正在听歌 ♪|分析旋律中…</item>
+        <item>跟着摇摆 ♪|已识别节奏</item>
+    </string-array>
+    <string name="blueos_folder_resize">调整大小</string>
+    <string name="blueos_multiselect">选择</string>
+    <string name="blueos_multiselect_all">全选</string>
+    <string name="blueos_multiselect_cancel">取消</string>
+    <string name="blueos_multiselect_distribute">整理排列</string>
+    <string name="blueos_multiselect_remove">移除</string>
+    <string name="blueos_multiselect_uninstall">卸载</string>
+    <string name="blueos_multiselect_count">已选择：%1$d</string>
+    <string name="blueos_multiselect_no_space">当前屏幕没有足够的空白空间</string>
+    <string name="blueos_multiselect_uninstall_confirm">卸载选中的应用？</string>
+    <string name="blueos_multiselect_distributed">已在当前屏幕整理排列</string>
+</resources>

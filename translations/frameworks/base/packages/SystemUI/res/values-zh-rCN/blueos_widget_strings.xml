@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="blueos_battery_widget">电量</string>
+    <string name="blueos_battery_widget_description">显示手机和耳机电量</string>
+    <string name="blueos_battery_widget_charging">充电中</string>
+    <string name="blueos_battery_widget_headphones">耳机</string>
+    <string name="blueos_battery_widget_full_in"><xliff:g id="time" example="1:20">%1$s</xliff:g> 后充满</string>
+    <string name="blueos_battery_widget_full">已充满</string>
+
+    <string name="blueos_media_widget">音乐</string>
+    <string name="blueos_media_widget_description">显示任意应用的播放内容并提供控制</string>
+    <string name="blueos_media_widget_idle">暂无播放内容</string>
+    <string name="blueos_media_widget_play">播放</string>
+    <string name="blueos_media_widget_pause">暂停</string>
+    <string name="blueos_media_widget_previous">上一首</string>
+    <string name="blueos_media_widget_next">下一首</string>
+
+    <string name="blueos_eq_bars">均衡器：柱状</string>
+    <string name="blueos_eq_bars_description">随音乐律动的频谱柱</string>
+    <string name="blueos_eq_ring">均衡器：光环</string>
+    <string name="blueos_eq_ring_description">环绕专辑封面的律动频谱</string>
+    <string name="blueos_eq_wave">均衡器：波浪</string>
+    <string name="blueos_eq_wave_description">随音乐起伏的波浪</string>
+    <string name="blueos_eq_full">均衡器：播放器</string>
+    <string name="blueos_eq_full_description">曲目信息、播放/暂停与律动频谱</string>
+
+    <string name="blueos_summary_widget">概览</string>
+    <string name="blueos_summary_widget_description">问候语、日期与接下来的日程</string>
+    <string name="blueos_summary_morning">"早上好，"</string>
+    <string name="blueos_summary_day">"下午好，"</string>
+    <string name="blueos_summary_evening">"晚上好，"</string>
+    <string name="blueos_summary_night">"晚安，"</string>
+    <string name="blueos_summary_sensei">老师</string>
+
+    <string name="blueos_toggles_widget">快捷开关</string>
+    <string name="blueos_toggles_widget_description">手电筒、勿扰模式、自动旋转、深色主题、省电模式</string>
+    <string name="blueos_toggles_flashlight">手电筒</string>
+    <string name="blueos_toggles_dnd">勿扰模式</string>
+    <string name="blueos_toggles_rotate">自动旋转</string>
+    <string name="blueos_toggles_dark">深色主题</string>
+    <string name="blueos_toggles_saver">省电模式</string>
+</resources>

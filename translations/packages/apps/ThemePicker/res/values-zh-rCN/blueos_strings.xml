@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="blueos_bright_colors_title">鲜艳色彩</string>
+    <string name="blueos_widget_transparency_title">BlueOS 小部件透明度</string>
+</resources>

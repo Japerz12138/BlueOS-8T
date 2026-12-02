@@ -1,0 +1,40 @@
+diff --git a/sepolicy/vendor/aidl/vision/dvs_aidl.te b/sepolicy/vendor/aidl/vision/dvs_aidl.te
+index 756947f..9a26e32 100644
+--- a/sepolicy/vendor/aidl/vision/dvs_aidl.te
++++ b/sepolicy/vendor/aidl/vision/dvs_aidl.te
+@@ -16,6 +16,6 @@ allow dvs_aidl_default fwk_sensor_service:service_manager find;
+ allow dvs_aidl_default vendor_sysfs_graphics:dir { open read search };
+ allow dvs_aidl_default vendor_sysfs_graphics:file { getattr open read };
+ init_daemon_domain(dvs_aidl_default)
+-set_prop(dvs_aidl_server, vendor_dolbyv_prop)
++set_prop(dvs_aidl_server, vendor_dolby_vision_prop)
+ binder_use(dvs_aidl_default)
+ hal_server_domain(dvs_aidl_default, dvs_aidl)
+diff --git a/sepolicy/vendor/vision/hal_dvs.te b/sepolicy/vendor/vision/hal_dvs.te
+index 2ee56f2..fcbc96f 100644
+--- a/sepolicy/vendor/vision/hal_dvs.te
++++ b/sepolicy/vendor/vision/hal_dvs.te
+@@ -16,7 +16,7 @@ allow hal_dvs_default fwk_sensor_service:service_manager find;
+ allow hal_dvs_default vendor_sysfs_graphics:dir { open read search };
+ allow hal_dvs_default vendor_sysfs_graphics:file { getattr open read };
+ init_daemon_domain(hal_dvs_default)
+-set_prop(hal_dvs_server, vendor_dolbyv_prop)
++set_prop(hal_dvs_server, vendor_dolby_vision_prop)
+ binder_use(hal_dvs_default)
+ hwbinder_use(hal_dvs_default)
+ hal_client_domain(hal_dvs_default, hal_allocator)
+diff --git a/sepolicy/vendor/vision/property.te b/sepolicy/vendor/vision/property.te
+index 275d50e..e69de29 100644
+--- a/sepolicy/vendor/vision/property.te
++++ b/sepolicy/vendor/vision/property.te
+@@ -1,2 +0,0 @@
+-# Dolby Vision
+-vendor_internal_prop(vendor_dolbyv_prop)
+diff --git a/sepolicy/vendor/vision/property_contexts b/sepolicy/vendor/vision/property_contexts
+index a17e3f6..e69de29 100644
+--- a/sepolicy/vendor/vision/property_contexts
++++ b/sepolicy/vendor/vision/property_contexts
+@@ -1,3 +0,0 @@
+-# Dolby Vision
+-persist.vendor.dolbyv.                          u:object_r:vendor_dolbyv_prop:s0
+-vendor.dolbyv.                                  u:object_r:vendor_dolbyv_prop:s0

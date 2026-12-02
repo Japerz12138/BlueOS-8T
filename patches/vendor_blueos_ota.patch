@@ -1,0 +1,13 @@
+diff --git a/config/blueos.mk b/config/blueos.mk
+index cb4b6b9..b6dd74e 100644
+--- a/config/blueos.mk
++++ b/config/blueos.mk
+@@ -16,7 +16,7 @@ PRODUCT_PRODUCT_PROPERTIES += \
+ # releases for this phone from the public repository, updates/<device>.json (scripts/make-update-json.py).
+ PRODUCT_PACKAGES += Updater
+ PRODUCT_SYSTEM_EXT_PROPERTIES += \
+-    lineage.updater.uri=https://raw.githubusercontent.com/m89wppy/BlueOS/main/updates/{device}.json
++    lineage.updater.uri=https://raw.githubusercontent.com/Japerz12138/BlueOS-8T/main/updates/{device}.json
+ 
+ # The sandboxed hotword process can read public model files from the system image.
+ PRODUCT_COPY_FILES += $(call find-copy-subdir-files,*,vendor/blueos/prebuilts/offline-speech/model,$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/blueos/speech-model)

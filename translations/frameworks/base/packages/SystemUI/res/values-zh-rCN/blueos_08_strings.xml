@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="blueos_eq_idle">静谧</string>
+    <string name="blueos_eq_idle_d">放首歌听听吧</string>
+    <string name="blueos_toggles_label_flashlight">手电筒</string>
+    <string name="blueos_toggles_label_dnd">勿扰</string>
+    <string name="blueos_toggles_label_rotate">旋转</string>
+    <string name="blueos_toggles_label_dark">深色</string>
+    <string name="blueos_toggles_label_saver">省电</string>
+    <string name="blueos_lock_conversation">与角色对话</string>
+    <string name="blueos_lock_conversation_stop">结束角色对话</string>
+</resources>

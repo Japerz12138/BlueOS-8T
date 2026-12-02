@@ -1,0 +1,47 @@
+diff --git a/packages/SystemUI/src/com/android/systemui/blueos/media/BlueOSMediaGlass.kt b/packages/SystemUI/src/com/android/systemui/blueos/media/BlueOSMediaGlass.kt
+index baad8dce5..530c71aa1 100644
+--- a/packages/SystemUI/src/com/android/systemui/blueos/media/BlueOSMediaGlass.kt
++++ b/packages/SystemUI/src/com/android/systemui/blueos/media/BlueOSMediaGlass.kt
+@@ -1216,6 +1216,7 @@ object BlueOSDynamicIsland {
+             x = (geom.cx - w / 2).coerceAtLeast(0)
+             y = (geom.cy - h / 2).coerceAtLeast(0)
+             layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
++            fitInsetsTypes = 0
+             windowAnimations = 0
+             title = "BlueOSDynamicIslandRestore"
+         }
+@@ -1729,14 +1730,19 @@ object BlueOSDynamicIsland {
+             val rects = cutout?.boundingRects
+             val hole = rects?.firstOrNull { it.top < dp(60f) && it.width() > 0 && it.height() > 0 }
+             if (hole != null) {
+-                val contour = RectF()
+-                cutout?.cutoutPath?.computeBounds(contour, true)
+-                if (!contour.isEmpty && RectF(hole).contains(contour)) {
+-                    CutoutGeom(contour.centerX().toInt(), contour.centerY().toInt(),
+-                        kotlin.math.ceil(contour.width()).toInt(), kotlin.math.ceil(contour.height()).toInt(),
+-                        screenW, screenH, rotation)
++                if (hole.centerX() < screenW / 3 || hole.centerX() > screenW * 2 / 3) {
++                    val fb = dp(24f)
++                    CutoutGeom(screenW / 2, (hole.top + hole.bottom) / 2, fb, fb, screenW, screenH, rotation)
+                 } else {
+-                    CutoutGeom(hole.centerX(), hole.centerY(), hole.width(), hole.height(), screenW, screenH, rotation)
++                    val contour = RectF()
++                    cutout?.cutoutPath?.computeBounds(contour, true)
++                    if (!contour.isEmpty && RectF(hole).contains(contour)) {
++                        CutoutGeom(contour.centerX().toInt(), contour.centerY().toInt(),
++                            kotlin.math.ceil(contour.width()).toInt(), kotlin.math.ceil(contour.height()).toInt(),
++                            screenW, screenH, rotation)
++                    } else {
++                        CutoutGeom(hole.centerX(), hole.centerY(), hole.width(), hole.height(), screenW, screenH, rotation)
++                    }
+                 }
+             } else {
+                 val fallbackH = dp(24f)
+@@ -2084,6 +2090,7 @@ object BlueOSDynamicIsland {
+             x = winX
+             y = compactY
+             layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
++            fitInsetsTypes = 0
+             windowAnimations = 0
+             title = "BlueOSDynamicIsland"
+         }

@@ -1,0 +1,106 @@
+diff --git a/BoardConfigCommon.mk b/BoardConfigCommon.mk
+index f80bb30..e123623 100644
+--- a/BoardConfigCommon.mk
++++ b/BoardConfigCommon.mk
+@@ -68,7 +68,7 @@ DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += \
+     hardware/oplus/vintf/device_framework_matrix.xml \
+     hardware/qcom-caf/common/vendor_framework_compatibility_matrix.xml
+ DEVICE_MATRIX_FILE := hardware/qcom-caf/common/compatibility_matrix.xml
+-DEVICE_MANIFEST_FILE := $(COMMON_PATH)/manifest.xml
++DEVICE_MANIFEST_FILE += $(COMMON_PATH)/manifest.xml
+ 
+ # Kernel
+ BOARD_BOOT_HEADER_VERSION := 2
+@@ -106,9 +106,9 @@ BOARD_DTBOIMG_PARTITION_SIZE := 25165824
+ BOARD_RECOVERYIMAGE_PARTITION_SIZE := 100663296
+ BOARD_USERDATAIMAGE_PARTITION_SIZE := 236009631744
+ BOARD_ODMIMAGE_FILE_SYSTEM_TYPE := erofs
+-BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := ext4
+-BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := ext4
+-BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := ext4
++BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := erofs
++BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := erofs
++BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := erofs
+ BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := erofs
+ BOARD_ONEPLUS_DYNAMIC_PARTITIONS_PARTITION_LIST := odm product system system_ext vendor
+ BOARD_SUPER_PARTITION_GROUPS := oneplus_dynamic_partitions
+@@ -164,3 +164,6 @@ WPA_SUPPLICANT_VERSION := VER_0_8_X
+ 
+ # Include the proprietary files BoardConfig.
+ include vendor/oneplus/sm8250-common/BoardConfigVendor.mk
++
++# Device-side Torch SEPolicy
++BOARD_VENDOR_SEPOLICY_DIRS += $(COMMON_PATH)/sepolicy/vendor
+diff --git a/common.mk b/common.mk
+index c1636dc..ced15dc 100644
+--- a/common.mk
++++ b/common.mk
+@@ -11,7 +11,7 @@ $(call inherit-product, hardware/qcom-caf/common/common.mk)
+ AB_OTA_POSTINSTALL_CONFIG += \
+     RUN_POSTINSTALL_system=true \
+     POSTINSTALL_PATH_system=system/bin/otapreopt_script \
+-    FILESYSTEM_TYPE_system=ext4 \
++    FILESYSTEM_TYPE_system=erofs \
+     POSTINSTALL_OPTIONAL_system=true
+ 
+ AB_OTA_POSTINSTALL_CONFIG += \
+@@ -58,7 +58,7 @@ PRODUCT_PACKAGES += \
+ AUDIO_HAL_DIR := hardware/qcom-caf/sm8250/audio
+ 
+ PRODUCT_COPY_FILES += \
+-    $(AUDIO_HAL_DIR)/configs/kona/audio_effects.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_effects.xml \
++    $(LOCAL_PATH)/audio/audio_effects.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_effects.xml \
+     $(AUDIO_HAL_DIR)/configs/kona/audio_platform_info.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_platform_info.xml \
+     $(AUDIO_HAL_DIR)/configs/kona/audio_tuning_mixer.txt:$(TARGET_COPY_OUT_VENDOR)/etc/audio_tuning_mixer.txt \
+     $(LOCAL_PATH)/audio/audio_io_policy.conf:$(TARGET_COPY_OUT_VENDOR)/etc/audio_io_policy.conf \
+@@ -404,3 +404,22 @@ PRODUCT_PACKAGES += \
+ 
+ # Inherit from the proprietary files makefile.
+ $(call inherit-product, vendor/oneplus/sm8250-common/sm8250-common-vendor.mk)
++
++# CameraService Extension (Device-side Torch Light Control)
++$(call soong_config_set,libcameraservice,ext_lib,libcameraservice_extension.sm8250)
++
++# Dolby Atmos
++$(call inherit-product, hardware/dolby/dolby.mk)
++
++# OOS Camera (OnePlus Camera)
++PRODUCT_COPY_FILES += \
++    $(LOCAL_PATH)/configs/permissions/privapp-permissions-oplus-camera.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/privapp-permissions-oplus-camera.xml \
++    $(LOCAL_PATH)/configs/sysconfig/hiddenapi-package-oplus-camera-whitelist.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/sysconfig/hiddenapi-package-oplus-camera-whitelist.xml
++
++PRODUCT_PRODUCT_PROPERTIES += \
++    persist.vendor.camera.privapp.list=org.lineageos.aperture \
++    ro.com.google.lens.oem_camera_package=com.oneplus.camera \
++    ro.com.google.lens.oem_image_package=com.oneplus.gallery \
++    ro.oplus.system.camera.name=com.oneplus.camera
++
++$(call inherit-product, vendor/oneplus/camera/camera-vendor.mk)
+diff --git a/init/init.oplus.rc b/init/init.oplus.rc
+index 6bc3f90..87bee2f 100644
+--- a/init/init.oplus.rc
++++ b/init/init.oplus.rc
+@@ -84,3 +84,14 @@ service vl53l1_daemon_main /odm/bin/vl53l1_daemon_main
+     user root
+     group root
+     socket vl53l1_daemon stream 660 root system
++
++on boot
++    # Torch Light Control (device-side)
++    chown cameraserver cameraserver /sys/devices/platform/soc/c440000.qcom,spmi/spmi-0/spmi0-05/c440000.qcom,spmi:qcom,pm8150l@5:qcom,leds@d300/leds/led:torch_0/brightness
++    chown cameraserver cameraserver /sys/devices/platform/soc/c440000.qcom,spmi/spmi-0/spmi0-05/c440000.qcom,spmi:qcom,pm8150l@5:qcom,leds@d300/leds/led:torch_0/max_brightness
++    chown cameraserver cameraserver /sys/devices/platform/soc/c440000.qcom,spmi/spmi-0/spmi0-05/c440000.qcom,spmi:qcom,pm8150l@5:qcom,leds@d300/leds/led:torch_1/brightness
++    chown cameraserver cameraserver /sys/devices/platform/soc/c440000.qcom,spmi/spmi-0/spmi0-05/c440000.qcom,spmi:qcom,pm8150l@5:qcom,leds@d300/leds/led:torch_1/max_brightness
++    chown cameraserver cameraserver /sys/devices/platform/soc/c440000.qcom,spmi/spmi-0/spmi0-05/c440000.qcom,spmi:qcom,pm8150l@5:qcom,leds@d300/leds/led:switch_2/brightness
++    chmod 0664 /sys/devices/platform/soc/c440000.qcom,spmi/spmi-0/spmi0-05/c440000.qcom,spmi:qcom,pm8150l@5:qcom,leds@d300/leds/led:torch_0/brightness
++    chmod 0664 /sys/devices/platform/soc/c440000.qcom,spmi/spmi-0/spmi0-05/c440000.qcom,spmi:qcom,pm8150l@5:qcom,leds@d300/leds/led:torch_1/brightness
++    chmod 0664 /sys/devices/platform/soc/c440000.qcom,spmi/spmi-0/spmi0-05/c440000.qcom,spmi:qcom,pm8150l@5:qcom,leds@d300/leds/led:switch_2/brightness
+diff --git a/system_ext.prop b/system_ext.prop
+index a2e8d1d..7cf6b57 100644
+--- a/system_ext.prop
++++ b/system_ext.prop
+@@ -46,3 +46,4 @@ persist.vendor.sensors.enable.mag_filter=true
+ 
+ # Vendor
+ ro.vendor.qti.va_aosp.support=1
++

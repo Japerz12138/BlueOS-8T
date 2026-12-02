@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="blueos_hdr_android">Android</string>
+    <string name="blueos_hdr_build">版本号</string>
+    <string name="blueos_hdr_security">安全补丁</string>
+    <string name="blueos_name_arona">阿罗娜</string>
+    <string name="blueos_name_plana">普拉娜</string>
+    <string name="blueos_a_checking">让我看看有没有新版本…</string>
+    <string name="blueos_a_none">已经是最新版本啦，老师！</string>
+    <string name="blueos_a_available">老师！BlueOS 有新版本发布啦！</string>
+    <string name="blueos_a_download">正在下载…老师可以先忙别的哦！</string>
+    <string name="blueos_a_install">正在安装！你可以继续正常使用手机。</string>
+    <string name="blueos_a_ready">完成啦！要现在重启手机吗？</string>
+    <string name="blueos_a_failed">唔…安装没有成功。要再试一次吗？</string>
+    <string name="blueos_a_error">连接不上服务器…老师请检查一下网络吧。</string>
+    <string name="blueos_p_checking">正在检查更新。</string>
+    <string name="blueos_p_none">已安装最新版本。</string>
+    <string name="blueos_p_available">发现新版本，建议立即安装。</string>
+    <string name="blueos_p_download">正在下载，期间可继续使用手机。</string>
+    <string name="blueos_p_install">正在安装，需要几分钟时间。</string>
+    <string name="blueos_p_ready">安装完成，需要重启生效。</string>
+    <string name="blueos_p_failed">安装失败，请重试。</string>
+    <string name="blueos_p_error">无法连接到服务器，请检查网络。</string>
+</resources>

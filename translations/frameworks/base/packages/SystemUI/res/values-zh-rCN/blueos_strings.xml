@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="blueos_shutdown_greeting">再见，老师</string>
+    <string name="blueos_reboot_greeting">马上回来，老师</string>
+    <string name="blueos_greeting_morning">早上好，老师</string>
+    <string name="blueos_greeting_day">下午好，老师</string>
+    <string name="blueos_greeting_evening">晚上好，老师</string>
+    <string name="blueos_greeting_night">晚安，老师</string>
+    <string name="blueos_slice_alarm">闹钟 <xliff:g id="time" example="08:30" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%1$s</xliff:g></string>
+    <string name="blueos_slice_event_now">进行中，至 <xliff:g id="time" example="19:00" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%1$s</xliff:g></string>
+    <string name="blueos_slice_event_tomorrow">明天 <xliff:g id="time" example="10:00" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%1$s</xliff:g></string>
+    <string name="blueos_sensei">老师</string>
+    <string name="blueos_character_volume">角色音量</string>
+</resources>

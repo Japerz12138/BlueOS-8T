@@ -1,0 +1,18 @@
+[
+  {
+    "datetime": 1796190362,
+    "files": [
+      {
+        "filename": "BlueOS-1.0-kebab-20261202.zip",
+        "sha256": "17a908683eb2c12436c7d9eeccda44cf388957e52689554242d3eaad4adf29cb",
+        "size": 2079694777,
+        "url": "https://github.com/Japerz12138/BlueOS-8T/releases/download/v1.0-20261202/BlueOS-1.0-kebab-20261202.zip",
+        "os_patch_level": "2026-11-01",
+        "os_sdk_level": 37,
+        "ota_property_files": "payload.bin:4221:2079687086,payload_properties.txt:2079691365:155,apex_info.pb:2016:1448,care_map.pb:3511:663,metadata:69:683,metadata.pb:820:1148"
+      }
+    ],
+    "type": "UNOFFICIAL",
+    "version": "24.0"
+  }
+]
