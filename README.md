@@ -21,14 +21,15 @@
 - 系统基于 BlueOS 1.0（Android 17 / LineageOS 24.0），使用 EROFS 动态分区，内置 MindTheGapps。
 - 补全了 BlueOS 相关界面和设置的简体中文翻译（`values-zh-rCN`），包括设置项、壁纸与样式、桌面小组件、角色对话助手、系统更新、锁屏与开机向导。
 - 针对一加 8T 左上角挖孔调整了灵动岛位置，使其居中对齐在状态栏顶部，与前置摄像头处于同一高度。
-- 集成了杜比全景声（Dolby Atmos）、设备侧手电筒多级亮度调节以及一加 65W 超级闪充（Warp Charge 65W）。
-- 预装一加相机（OnePlusCamera）并保留 LineageOS 原生 Aperture 相机。
+- 集成了杜比全景声（Dolby Atmos）、设备侧手电筒多级亮度调节、一加 65W 超级闪充（含锁屏“超级闪充中”状态显示）以及 RichTap AW8697 X 轴线性马达震动驱动。
+- 优化了开机默认 120Hz 刷新率与后台编译调度，并在多任务页面加入了“全部清除”按钮。
+- 系统级解锁全焦段副摄，预装 **BSG GCam 9.2 (`snapcam`)** 并内置一加 8T 专属配置（位于 `/product/etc/gcam/MGC-9.2-OP8T.xml`，也可从 Release 附件获取），同时保留 LineageOS 原生 Aperture 相机。
 - 系统更新器已指向本仓库的 `updates/kebab.json` 与 GitHub Releases，后续版本可以直接在手机上检查并下载更新。
 
-## 现阶段问题
+## 关于相机（为什么不再内置 OOS 原厂相机）
 
-- 开机时会有一段时间的掉帧以及屏幕延迟问题，放置一会即可。
-- OOS 相机还有点问题，建议暂时自行安装第三方相机。
+- 一加 8T 的旧版 OOS 11 相机（`OnePlusCamera`，targetSdk 29）在 Android 17 + OOS 14 底层 HAL（`camera.qcom.so`）环境下存在跨版本 ABI 冲突，拍照、切录像或调整比例时会触发底层 `CamX` 崩溃；而更新的 OOS 14 `OplusCamera` 强依赖新平台（SM8450/8550）专用的 `oplus_camera_feature_config`，无法在 8T 上直接启动。
+- 因此本 ROM 改为预装稳定且画质更好的 **BSG GCam 9.2** 并系统级解锁超广角/微距等全部镜头。首次打开后可在相机“更多设置 -> 配置 -> 加载”中导入 `MGC-9.2-OP8T.xml` 获得最佳体验。
 
 ## 界面截图
 

@@ -1,0 +1,92 @@
+diff --git a/quickstep/res/layout/overview_actions_container.xml b/quickstep/res/layout/overview_actions_container.xml
+index ce54028256..866d0348c1 100644
+--- a/quickstep/res/layout/overview_actions_container.xml
++++ b/quickstep/res/layout/overview_actions_container.xml
+@@ -37,6 +37,13 @@
+             android:drawableStart="@drawable/ic_screenshot"
+             android:text="@string/action_screenshot" />
+ 
++        <Button
++            android:id="@+id/action_clear_all"
++            android:layout_width="wrap_content"
++            android:layout_height="wrap_content"
++            android:layout_marginStart="@dimen/overview_actions_button_spacing"
++            android:text="@string/recents_clear_all" />
++
+         <Button
+             android:id="@+id/action_split"
+             android:layout_width="wrap_content"
+diff --git a/quickstep/src/com/android/quickstep/TaskOverlayFactory.java b/quickstep/src/com/android/quickstep/TaskOverlayFactory.java
+index c8aa559470..2fbf123647 100644
+--- a/quickstep/src/com/android/quickstep/TaskOverlayFactory.java
++++ b/quickstep/src/com/android/quickstep/TaskOverlayFactory.java
+@@ -230,6 +230,12 @@ public class TaskOverlayFactory {
+             overviewPanel.initiateSplitSelect(mTaskContainer);
+         }
+ 
++        protected void clearAllTasks() {
++            RecentsView overviewPanel = mTaskContainer.getTaskView().getRecentsView();
++            if (overviewPanel == null) return;
++            overviewPanel.dismissAllTasks(null);
++        }
++
+         protected void saveAppPair() {
+             GroupedTaskView taskView = (GroupedTaskView) mTaskContainer.getTaskView();
+             taskView.getRecentsView().getSplitSelectController().getAppPairsController()
+@@ -400,6 +406,10 @@ public class TaskOverlayFactory {
+             public void onSaveAppPair() {
+                 endLiveTileMode(TaskOverlay.this::saveAppPair);
+             }
++
++            public void onClearAll() {
++                endLiveTileMode(TaskOverlay.this::clearAllTasks);
++            }
+         }
+     }
+ 
+@@ -416,5 +426,8 @@ public class TaskOverlayFactory {
+ 
+         /** User wants to save an app pair with current group of apps. */
+         void onSaveAppPair();
++
++        /** User wants to clear all recent tasks. */
++        default void onClearAll() {}
+     }
+ }
+diff --git a/quickstep/src/com/android/quickstep/views/OverviewActionsView.java b/quickstep/src/com/android/quickstep/views/OverviewActionsView.java
+index 2b068297a0..0d680be930 100644
+--- a/quickstep/src/com/android/quickstep/views/OverviewActionsView.java
++++ b/quickstep/src/com/android/quickstep/views/OverviewActionsView.java
+@@ -211,6 +211,10 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
+         // casting this.
+         View screenshotButton = findViewById(R.id.action_screenshot);
+         screenshotButton.setOnClickListener(this);
++        View clearAllButton = findViewById(R.id.action_clear_all);
++        if (clearAllButton != null) {
++            clearAllButton.setOnClickListener(this);
++        }
+         mSplitButton = findViewById(R.id.action_split);
+         mSplitButton.setOnClickListener(this);
+         mSaveAppPairButton.setOnClickListener(this);
+@@ -233,6 +237,8 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
+         int id = view.getId();
+         if (id == R.id.action_screenshot) {
+             mCallbacks.onScreenshot();
++        } else if (id == R.id.action_clear_all) {
++            mCallbacks.onClearAll();
+         } else if (id == R.id.action_split) {
+             mCallbacks.onSplit();
+         } else if (id == R.id.action_save_app_pair) {
+diff --git a/quickstep/src/com/android/quickstep/views/RecentsView.java b/quickstep/src/com/android/quickstep/views/RecentsView.java
+index 4ca0a119f5..bd0aa802fe 100644
+--- a/quickstep/src/com/android/quickstep/views/RecentsView.java
++++ b/quickstep/src/com/android/quickstep/views/RecentsView.java
+@@ -3541,7 +3541,7 @@ public abstract class RecentsView<
+     }
+ 
+     @SuppressWarnings("unused")
+-    private void dismissAllTasks(View view) {
++    public void dismissAllTasks(View view) {
+         InteractionJankMonitorWrapper.begin(this, Cuj.CUJ_LAUNCHER_OVERVIEW_CLEAR_ALL);
+         mDismissUtils.dismissAllTasks();
+         mContainer.getStatsLogManager().logger().log(LAUNCHER_TASK_CLEAR_ALL);

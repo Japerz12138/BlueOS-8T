@@ -1,0 +1,13 @@
+soong_namespace {
+}
+
+android_app_import {
+    name: "BSGCamera",
+    apk: "prebuilt/BSGCamera.apk",
+    presigned: true,
+    preprocessed: true,
+    dex_preopt: {
+        enabled: false,
+    },
+    product_specific: true,
+}

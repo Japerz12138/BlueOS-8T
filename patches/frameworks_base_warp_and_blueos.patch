@@ -1,0 +1,108 @@
+diff --git a/packages/SettingsLib/src/com/android/settingslib/fuelgauge/BatteryStatus.java b/packages/SettingsLib/src/com/android/settingslib/fuelgauge/BatteryStatus.java
+index 192bad137..0163b02c1 100644
+--- a/packages/SettingsLib/src/com/android/settingslib/fuelgauge/BatteryStatus.java
++++ b/packages/SettingsLib/src/com/android/settingslib/fuelgauge/BatteryStatus.java
+@@ -51,6 +51,8 @@ public class BatteryStatus {
+     public static final int CHARGING_SLOWLY = 0;
+     public static final int CHARGING_REGULAR = 1;
+     public static final int CHARGING_FAST = 2;
++    public static final int CHARGING_WARP = 3;
++    private static final int WARP_CHARGING_THRESHOLD = 25000000;
+     public static final int LOW_BATTERY_THRESHOLD = 20;
+     public static final int SEVERE_LOW_BATTERY_THRESHOLD = 10;
+     public static final int EXTREME_LOW_BATTERY_THRESHOLD = 3;
+@@ -164,8 +166,9 @@ public class BatteryStatus {
+ 
+         return maxChargingWattage <= 0 ? CHARGING_UNKNOWN :
+                 maxChargingWattage < slowThreshold ? CHARGING_SLOWLY :
+-                        maxChargingWattage > fastThreshold ? CHARGING_FAST :
+-                                CHARGING_REGULAR;
++                        maxChargingWattage >= WARP_CHARGING_THRESHOLD ? CHARGING_WARP :
++                                maxChargingWattage > fastThreshold ? CHARGING_FAST :
++                                        CHARGING_REGULAR;
+     }
+ 
+     @Override
+@@ -397,6 +400,8 @@ public class BatteryStatus {
+         } else if (maxChargingMicroWatt
+                 < context.getResources().getInteger(R.integer.config_chargingSlowlyThreshold)) {
+             return CHARGING_SLOWLY;
++        } else if (maxChargingMicroWatt >= WARP_CHARGING_THRESHOLD) {
++            return CHARGING_WARP;
+         } else if (maxChargingMicroWatt
+                 > context.getResources().getInteger(getFastChargingThresholdResId())) {
+             return CHARGING_FAST;
+diff --git a/packages/SystemUI/res/values/blueos_strings.xml b/packages/SystemUI/res/values/blueos_strings.xml
+index 67663d7e4..eaacda00a 100644
+--- a/packages/SystemUI/res/values/blueos_strings.xml
++++ b/packages/SystemUI/res/values/blueos_strings.xml
+@@ -20,4 +20,6 @@
+     <string name="blueos_sensei">Sensei</string>
+     <item type="id" name="blueos_slice_typeface"/>
+     <string name="blueos_character_volume">Character volume</string>
++    <string name="keyguard_plugged_in_charging_warp"><xliff:g id="percentage" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%1$s</xliff:g> • Warp charging</string>
++    <string name="keyguard_indication_charging_time_warp"><xliff:g id="percentage" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%2$s</xliff:g> • Warp charging • Full in <xliff:g id="charging_time_left" example="4 hr, 2 min" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">%1$s</xliff:g></string>
+ </resources>
+diff --git a/packages/SystemUI/src/com/android/systemui/blueos/media/BlueOSMediaGlass.kt b/packages/SystemUI/src/com/android/systemui/blueos/media/BlueOSMediaGlass.kt
+index baad8dce5..530c71aa1 100644
+--- a/packages/SystemUI/src/com/android/systemui/blueos/media/BlueOSMediaGlass.kt
++++ b/packages/SystemUI/src/com/android/systemui/blueos/media/BlueOSMediaGlass.kt
+@@ -1216,6 +1216,7 @@ object BlueOSDynamicIsland {
+             x = (geom.cx - w / 2).coerceAtLeast(0)
+             y = (geom.cy - h / 2).coerceAtLeast(0)
+             layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
++            fitInsetsTypes = 0
+             windowAnimations = 0
+             title = "BlueOSDynamicIslandRestore"
+         }
+@@ -1729,14 +1730,19 @@ object BlueOSDynamicIsland {
+             val rects = cutout?.boundingRects
+             val hole = rects?.firstOrNull { it.top < dp(60f) && it.width() > 0 && it.height() > 0 }
+             if (hole != null) {
+-                val contour = RectF()
+-                cutout?.cutoutPath?.computeBounds(contour, true)
+-                if (!contour.isEmpty && RectF(hole).contains(contour)) {
+-                    CutoutGeom(contour.centerX().toInt(), contour.centerY().toInt(),
+-                        kotlin.math.ceil(contour.width()).toInt(), kotlin.math.ceil(contour.height()).toInt(),
+-                        screenW, screenH, rotation)
++                if (hole.centerX() < screenW / 3 || hole.centerX() > screenW * 2 / 3) {
++                    val fb = dp(24f)
++                    CutoutGeom(screenW / 2, (hole.top + hole.bottom) / 2, fb, fb, screenW, screenH, rotation)
+                 } else {
+-                    CutoutGeom(hole.centerX(), hole.centerY(), hole.width(), hole.height(), screenW, screenH, rotation)
++                    val contour = RectF()
++                    cutout?.cutoutPath?.computeBounds(contour, true)
++                    if (!contour.isEmpty && RectF(hole).contains(contour)) {
++                        CutoutGeom(contour.centerX().toInt(), contour.centerY().toInt(),
++                            kotlin.math.ceil(contour.width()).toInt(), kotlin.math.ceil(contour.height()).toInt(),
++                            screenW, screenH, rotation)
++                    } else {
++                        CutoutGeom(hole.centerX(), hole.centerY(), hole.width(), hole.height(), screenW, screenH, rotation)
++                    }
+                 }
+             } else {
+                 val fallbackH = dp(24f)
+@@ -2084,6 +2090,7 @@ object BlueOSDynamicIsland {
+             x = winX
+             y = compactY
+             layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
++            fitInsetsTypes = 0
+             windowAnimations = 0
+             title = "BlueOSDynamicIsland"
+         }
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java b/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java
+index 78b0da52d..86dfa8b33 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java
+@@ -1257,6 +1257,11 @@ public class KeyguardIndicationController {
+         int chargingId;
+         if (mPowerPluggedInWired) {
+             switch (mChargingSpeed) {
++                case BatteryStatus.CHARGING_WARP:
++                    chargingId = hasChargingTime
++                            ? R.string.keyguard_indication_charging_time_warp
++                            : R.string.keyguard_plugged_in_charging_warp;
++                    break;
+                 case BatteryStatus.CHARGING_FAST:
+                     chargingId = hasChargingTime
+                             ? R.string.keyguard_indication_charging_time_fast

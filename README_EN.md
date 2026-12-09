@@ -21,14 +21,15 @@ For more supported devices, see: <https://m89wppy.github.io/BlueOS/>
 - BlueOS 1.0 on Android 17 / LineageOS 24.0 with EROFS dynamic partitions and MindTheGapps pre-installed.
 - Full Simplified Chinese (`values-zh-rCN`) translations for BlueOS settings, Wallpaper & style, Launcher widgets, voice conversation assistant, Updater, lock screen, and Setup Wizard.
 - Dynamic Island positioning adjusted for the OnePlus 8T's top-left punch-hole camera, centered in the status bar at the same vertical height as the cutout.
-- Dolby Atmos, device-side Torch Light Control, and OnePlus Warp Charge 65W support.
-- Includes OnePlus Camera alongside LineageOS Aperture.
+- Dolby Atmos, device-side Torch Light Control, OnePlus Warp Charge 65W (including "Warp charging" lockscreen indicator), and RichTap AW8697 X-axis linear motor haptics.
+- Fixed post-boot 120Hz refresh rate behavior and added a "Clear all" button in Recents.
+- Pre-installs **BSG GCam 9.2 (`snapcam`)** with system-level auxiliary multi-camera unlock and the OnePlus 8T config (`/product/etc/gcam/MGC-9.2-OP8T.xml`, also attached to Releases), alongside LineageOS Aperture.
 - Built-in System Updater configured to check `updates/kebab.json` and download releases directly from this repository's GitHub Releases.
 
-## Known Issues
+## Camera Note (Why Stock OOS Camera Is Not Included)
 
-- Frame drops and touch/display latency occur for a short time right after boot; leaving the phone alone for a moment resolves it.
-- OOS Camera still has some issues; using a third-party camera app is recommended for now.
+- The legacy OOS 11 `OnePlusCamera` (targetSdk 29) hits low-level `CamX` / ABI crashes against OOS 14 vendor camera blobs (`camera.qcom.so`) and the Android 17 runtime when capturing photos, switching to video, or changing aspect ratios. Newer OOS 14 `OplusCamera` builds rely on SM8450/8550-specific `oplus_camera_feature_config` files that do not exist on OnePlus 8T.
+- To make full use of the OnePlus 8T's camera hardware reliably, this ROM ships **BSG GCam 9.2** with all auxiliary lenses unlocked. Import `MGC-9.2-OP8T.xml` in `More settings -> Configs -> Load` after first launch for best results.
 
 ## Screenshots
 

@@ -1,0 +1,276 @@
+diff --git a/aidl/vibrator/qti/Vibrator.cpp b/aidl/vibrator/qti/Vibrator.cpp
+index d0a095a..0cf41c5 100644
+--- a/aidl/vibrator/qti/Vibrator.cpp
++++ b/aidl/vibrator/qti/Vibrator.cpp
+@@ -37,6 +37,7 @@
+ #include <log/log.h>
+ #include <string.h>
+ #include <sys/ioctl.h>
++#include <algorithm>
+ #include <thread>
+ 
+ #include "include/Vibrator.h"
+@@ -379,11 +380,27 @@ int LedVibratorDevice::on(int32_t timeoutMs) {
+     int ret = 0;
+     if (timeoutMs <= 0) {
+         return ret;
++    }
++    float amp = std::clamp(mAmplitude, 0.0f, 1.0f);
++    if (amp <= 0.25f) {
++        int vmax = std::clamp(static_cast<int>(amp * 350.0f), 20, 100);
++        ret |= write_value(LED_DEVICE "/rtp", "0");
++        ret |= write_value(LED_DEVICE "/vmax", vmax);
++        ret |= write_value(LED_DEVICE "/waveform_index", 2);
++        ret |= write_value(LED_DEVICE "/brightness", "1");
++        ret |= write_value(LED_DEVICE "/rtp", "0");
++        return ret;
+     } else if (timeoutMs <= 20) {
+-        ret |= write_value(LED_DEVICE "/vmax", timeoutMs * 10);
+-    } else {
+-        ret |= write_value(LED_DEVICE "/vmax", 1600);
++        int vmax = std::clamp(static_cast<int>(amp * 600.0f), 40, 600);
++        ret |= write_value(LED_DEVICE "/rtp", "0");
++        ret |= write_value(LED_DEVICE "/vmax", vmax);
++        ret |= write_value(LED_DEVICE "/waveform_index", 2);
++        ret |= write_value(LED_DEVICE "/brightness", "1");
++        ret |= write_value(LED_DEVICE "/rtp", "0");
++        return ret;
+     }
++    int vmax = std::clamp(static_cast<int>(amp * 1600.0f), 100, 1600);
++    ret |= write_value(LED_DEVICE "/vmax", vmax);
+     ret |= write_value(LED_DEVICE "/waveform_index", 7);
+     ret |= write_value(LED_DEVICE "/duration", timeoutMs);
+     ret |= write_value(LED_DEVICE "/state", "1");
+@@ -416,7 +433,7 @@ ndk::ScopedAStatus Vibrator::getCapabilities(int32_t* _aidl_return) {
+     *_aidl_return = IVibrator::CAP_ON_CALLBACK;
+ 
+     if (ledVib.mDetected) {
+-        *_aidl_return |= IVibrator::CAP_PERFORM_CALLBACK;
++        *_aidl_return |= IVibrator::CAP_PERFORM_CALLBACK | IVibrator::CAP_COMPOSE_EFFECTS | IVibrator::CAP_AMPLITUDE_CONTROL;
+         ALOGD("QTI Vibrator reporting capabilities: %d", *_aidl_return);
+         return ndk::ScopedAStatus::ok();
+     }
+@@ -477,54 +494,45 @@ ndk::ScopedAStatus Vibrator::perform(Effect effect, EffectStrength es,
+     ALOGD("Vibrator perform effect %d", effect);
+ 
+     if (ledVib.mDetected) {
++        float strengthScale = 0.75f;
++        if (es == EffectStrength::LIGHT) strengthScale = 0.50f;
++        else if (es == EffectStrength::STRONG) strengthScale = 1.00f;
++
++        auto playLed = [&](int vmax, int waveform) {
++            int scaled = std::clamp(static_cast<int>(vmax * strengthScale), 30, 2500);
++            ledVib.write_value(LED_DEVICE "/rtp", "0");
++            ledVib.write_value(LED_DEVICE "/vmax", scaled);
++            ledVib.write_value(LED_DEVICE "/waveform_index", waveform);
++            ledVib.write_value(LED_DEVICE "/brightness", "1");
++            ledVib.write_value(LED_DEVICE "/rtp", "0");
++        };
++
+         switch (effect) {
+             case Effect::CLICK:
+-                ledVib.write_value(LED_DEVICE "/rtp", "0");
+-                ledVib.write_value(LED_DEVICE "/vmax", "2500");
+-                ledVib.write_value(LED_DEVICE "/waveform_index", "1");
+-                ledVib.write_value(LED_DEVICE "/brightness", "1");
+-                ledVib.write_value(LED_DEVICE "/rtp", "0");
++                playLed(1600, 1);
++                playLengthMs = 20;
+                 break;
+             case Effect::DOUBLE_CLICK:
+-                ledVib.write_value(LED_DEVICE "/rtp", "0");
+-                ledVib.write_value(LED_DEVICE "/vmax", "2500");
+-                ledVib.write_value(LED_DEVICE "/waveform_index", "1");
+-                ledVib.write_value(LED_DEVICE "/brightness", "1");
+-                ledVib.write_value(LED_DEVICE "/rtp", "0");
+-                usleep(100 * 1000);
+-                ledVib.write_value(LED_DEVICE "/rtp", "0");
+-                ledVib.write_value(LED_DEVICE "/vmax", "2500");
+-                ledVib.write_value(LED_DEVICE "/waveform_index", "1");
+-                ledVib.write_value(LED_DEVICE "/brightness", "1");
+-                ledVib.write_value(LED_DEVICE "/rtp", "0");
++                playLed(1600, 1);
++                usleep(90 * 1000);
++                playLed(1600, 1);
++                playLengthMs = 120;
+                 break;
+             case Effect::TICK:
+-                ledVib.write_value(LED_DEVICE "/rtp", "0");
+-                ledVib.write_value(LED_DEVICE "/vmax", "1400");
+-                ledVib.write_value(LED_DEVICE "/waveform_index", "1");
+-                ledVib.write_value(LED_DEVICE "/brightness", "1");
+-                ledVib.write_value(LED_DEVICE "/rtp", "0");
++                playLed(600, 2);
++                playLengthMs = 15;
+                 break;
+             case Effect::HEAVY_CLICK:
+-                ledVib.write_value(LED_DEVICE "/rtp", "0");
+-                ledVib.write_value(LED_DEVICE "/vmax", "2500");
+-                ledVib.write_value(LED_DEVICE "/waveform_index", "4");
+-                ledVib.write_value(LED_DEVICE "/brightness", "1");
+-                ledVib.write_value(LED_DEVICE "/rtp", "0");
++                playLed(2000, 4);
++                playLengthMs = 25;
+                 break;
+             case Effect::TEXTURE_TICK:
+-                ledVib.write_value(LED_DEVICE "/rtp", "0");
+-                ledVib.write_value(LED_DEVICE "/vmax", "60");
+-                ledVib.write_value(LED_DEVICE "/waveform_index", "2");
+-                ledVib.write_value(LED_DEVICE "/brightness", "1");
+-                ledVib.write_value(LED_DEVICE "/rtp", "0");
++                playLed(120, 2);
++                playLengthMs = 12;
+                 break;
+             default:
+                 return ndk::ScopedAStatus(AStatus_fromExceptionCode(EX_UNSUPPORTED_OPERATION));
+         }
+-
+-        // Return magic value for play length so that we won't end up calling on() / off()
+-        playLengthMs = 150;
+     } else {
+         if (effect < Effect::CLICK || effect > Effect::HEAVY_CLICK)
+             return ndk::ScopedAStatus(AStatus_fromExceptionCode(EX_UNSUPPORTED_OPERATION));
+@@ -565,8 +573,12 @@ ndk::ScopedAStatus Vibrator::setAmplitude(float amplitude) {
+     uint8_t tmp;
+     int ret;
+ 
+-    if (ledVib.mDetected)
+-        return ndk::ScopedAStatus(AStatus_fromExceptionCode(EX_UNSUPPORTED_OPERATION));
++    if (ledVib.mDetected) {
++        if (amplitude <= 0.0f || amplitude > 1.0f)
++            return ndk::ScopedAStatus(AStatus_fromExceptionCode(EX_ILLEGAL_ARGUMENT));
++        ledVib.mAmplitude = amplitude;
++        return ndk::ScopedAStatus::ok();
++    }
+ 
+     ALOGD("Vibrator set amplitude: %f", amplitude);
+ 
+@@ -595,27 +607,104 @@ ndk::ScopedAStatus Vibrator::setExternalControl(bool enabled) {
+     return ndk::ScopedAStatus::ok();
+ }
+ 
+-ndk::ScopedAStatus Vibrator::getCompositionDelayMax(int32_t* maxDelayMs __unused) {
+-    return ndk::ScopedAStatus(AStatus_fromExceptionCode(EX_UNSUPPORTED_OPERATION));
++ndk::ScopedAStatus Vibrator::getCompositionDelayMax(int32_t* maxDelayMs) {
++    if (!ledVib.mDetected)
++        return ndk::ScopedAStatus(AStatus_fromExceptionCode(EX_UNSUPPORTED_OPERATION));
++    *maxDelayMs = 1000;
++    return ndk::ScopedAStatus::ok();
+ }
+ 
+-ndk::ScopedAStatus Vibrator::getCompositionSizeMax(int32_t* maxSize __unused) {
+-    return ndk::ScopedAStatus(AStatus_fromExceptionCode(EX_UNSUPPORTED_OPERATION));
++ndk::ScopedAStatus Vibrator::getCompositionSizeMax(int32_t* maxSize) {
++    if (!ledVib.mDetected)
++        return ndk::ScopedAStatus(AStatus_fromExceptionCode(EX_UNSUPPORTED_OPERATION));
++    *maxSize = 12;
++    return ndk::ScopedAStatus::ok();
+ }
+ 
+ ndk::ScopedAStatus Vibrator::getSupportedPrimitives(
+-        std::vector<CompositePrimitive>* supported __unused) {
+-    return ndk::ScopedAStatus(AStatus_fromExceptionCode(EX_UNSUPPORTED_OPERATION));
++        std::vector<CompositePrimitive>* supported) {
++    if (!ledVib.mDetected)
++        return ndk::ScopedAStatus(AStatus_fromExceptionCode(EX_UNSUPPORTED_OPERATION));
++    *supported = {
++            CompositePrimitive::NOOP,       CompositePrimitive::CLICK,
++            CompositePrimitive::THUD,       CompositePrimitive::SPIN,
++            CompositePrimitive::QUICK_RISE, CompositePrimitive::SLOW_RISE,
++            CompositePrimitive::QUICK_FALL, CompositePrimitive::LIGHT_TICK,
++    };
++    return ndk::ScopedAStatus::ok();
+ }
+ 
+-ndk::ScopedAStatus Vibrator::getPrimitiveDuration(CompositePrimitive primitive __unused,
+-                                                  int32_t* durationMs __unused) {
+-    return ndk::ScopedAStatus(AStatus_fromExceptionCode(EX_UNSUPPORTED_OPERATION));
++ndk::ScopedAStatus Vibrator::getPrimitiveDuration(CompositePrimitive primitive,
++                                                  int32_t* durationMs) {
++    if (!ledVib.mDetected)
++        return ndk::ScopedAStatus(AStatus_fromExceptionCode(EX_UNSUPPORTED_OPERATION));
++    switch (primitive) {
++        case CompositePrimitive::NOOP:
++            *durationMs = 0;
++            break;
++        case CompositePrimitive::LIGHT_TICK:
++            *durationMs = 10;
++            break;
++        case CompositePrimitive::CLICK:
++            *durationMs = 15;
++            break;
++        case CompositePrimitive::THUD:
++            *durationMs = 20;
++            break;
++        default:
++            *durationMs = 18;
++            break;
++    }
++    return ndk::ScopedAStatus::ok();
+ }
+ 
+-ndk::ScopedAStatus Vibrator::compose(const std::vector<CompositeEffect>& composite __unused,
+-                                     const std::shared_ptr<IVibratorCallback>& callback __unused) {
+-    return ndk::ScopedAStatus(AStatus_fromExceptionCode(EX_UNSUPPORTED_OPERATION));
++ndk::ScopedAStatus Vibrator::compose(const std::vector<CompositeEffect>& composite,
++                                     const std::shared_ptr<IVibratorCallback>& callback) {
++    if (!ledVib.mDetected)
++        return ndk::ScopedAStatus(AStatus_fromExceptionCode(EX_UNSUPPORTED_OPERATION));
++    if (composite.size() > 12)
++        return ndk::ScopedAStatus(AStatus_fromExceptionCode(EX_ILLEGAL_ARGUMENT));
++
++    std::thread([this, composite, callback] {
++        for (const auto& e : composite) {
++            if (e.delayMs > 0) {
++                usleep(static_cast<useconds_t>(e.delayMs) * 1000);
++            }
++            if (e.primitive == CompositePrimitive::NOOP) continue;
++            float s = std::clamp(e.scale, 0.0f, 1.0f);
++            int waveform = 2;
++            int vmax = 100;
++            switch (e.primitive) {
++                case CompositePrimitive::LIGHT_TICK:
++                    waveform = 2;
++                    vmax = std::clamp(static_cast<int>(40 + s * 260), 40, 320);
++                    break;
++                case CompositePrimitive::CLICK:
++                    waveform = 1;
++                    vmax = std::clamp(static_cast<int>(250 + s * 1200), 250, 1500);
++                    break;
++                case CompositePrimitive::THUD:
++                    waveform = 4;
++                    vmax = std::clamp(static_cast<int>(300 + s * 1200), 300, 1500);
++                    break;
++                default:
++                    waveform = 1;
++                    vmax = std::clamp(static_cast<int>(200 + s * 900), 200, 1100);
++                    break;
++            }
++            ledVib.write_value(LED_DEVICE "/rtp", "0");
++            ledVib.write_value(LED_DEVICE "/vmax", vmax);
++            ledVib.write_value(LED_DEVICE "/waveform_index", waveform);
++            ledVib.write_value(LED_DEVICE "/brightness", "1");
++            ledVib.write_value(LED_DEVICE "/rtp", "0");
++            usleep(14 * 1000);
++        }
++        if (callback != nullptr) {
++            callback->onComplete();
++        }
++    }).detach();
++
++    return ndk::ScopedAStatus::ok();
+ }
+ 
+ ndk::ScopedAStatus Vibrator::getSupportedAlwaysOnEffects(
+diff --git a/aidl/vibrator/qti/include/Vibrator.h b/aidl/vibrator/qti/include/Vibrator.h
+index 97c3cb4..9e8dde1 100644
+--- a/aidl/vibrator/qti/include/Vibrator.h
++++ b/aidl/vibrator/qti/include/Vibrator.h
+@@ -62,6 +62,7 @@ class LedVibratorDevice {
+     int onWaveform(int waveformIndex);
+     int off();
+     bool mDetected;
++    float mAmplitude = 0.5f;
+     int write_value(const char* file, const char* value);
+     int write_value(const char* file, int value);
+ };

@@ -1,5 +1,5 @@
 diff --git a/BoardConfigCommon.mk b/BoardConfigCommon.mk
-index f80bb30..e123623 100644
+index f80bb30..23496f9 100644
 --- a/BoardConfigCommon.mk
 +++ b/BoardConfigCommon.mk
 @@ -68,7 +68,7 @@ DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += \
@@ -24,15 +24,17 @@ index f80bb30..e123623 100644
  BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := erofs
  BOARD_ONEPLUS_DYNAMIC_PARTITIONS_PARTITION_LIST := odm product system system_ext vendor
  BOARD_SUPER_PARTITION_GROUPS := oneplus_dynamic_partitions
-@@ -164,3 +164,6 @@ WPA_SUPPLICANT_VERSION := VER_0_8_X
+@@ -164,3 +164,8 @@ WPA_SUPPLICANT_VERSION := VER_0_8_X
  
  # Include the proprietary files BoardConfig.
  include vendor/oneplus/sm8250-common/BoardConfigVendor.mk
 +
 +# Device-side Torch SEPolicy
 +BOARD_VENDOR_SEPOLICY_DIRS += $(COMMON_PATH)/sepolicy/vendor
++
++# Oplus Camera SEPolicy
 diff --git a/common.mk b/common.mk
-index c1636dc..ced15dc 100644
+index c1636dc..341ce89 100644
 --- a/common.mk
 +++ b/common.mk
 @@ -11,7 +11,7 @@ $(call inherit-product, hardware/qcom-caf/common/common.mk)
@@ -53,7 +55,18 @@ index c1636dc..ced15dc 100644
      $(AUDIO_HAL_DIR)/configs/kona/audio_platform_info.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_platform_info.xml \
      $(AUDIO_HAL_DIR)/configs/kona/audio_tuning_mixer.txt:$(TARGET_COPY_OUT_VENDOR)/etc/audio_tuning_mixer.txt \
      $(LOCAL_PATH)/audio/audio_io_policy.conf:$(TARGET_COPY_OUT_VENDOR)/etc/audio_io_policy.conf \
-@@ -404,3 +404,22 @@ PRODUCT_PACKAGES += \
+@@ -371,7 +371,9 @@ PRODUCT_COPY_FILES += \
+ 
+ # Vibrator
+ PRODUCT_PACKAGES += \
+-    vendor.qti.hardware.vibrator.service.oplus
++    android.hardware.vibrator.service.oplus-richtap
++
++$(call soong_config_set_bool,OPLUS_LINEAGE_VIBRATOR_HAL,USES_OPLUS_AWINIC,true)
+ 
+ PRODUCT_COPY_FILES += \
+     vendor/qcom/opensource/vibrator/excluded-input-devices.xml:$(TARGET_COPY_OUT_VENDOR)/etc/excluded-input-devices.xml
+@@ -404,3 +406,14 @@ PRODUCT_PACKAGES += \
  
  # Inherit from the proprietary files makefile.
  $(call inherit-product, vendor/oneplus/sm8250-common/sm8250-common-vendor.mk)
@@ -64,18 +77,10 @@ index c1636dc..ced15dc 100644
 +# Dolby Atmos
 +$(call inherit-product, hardware/dolby/dolby.mk)
 +
-+# OOS Camera (OnePlus Camera)
-+PRODUCT_COPY_FILES += \
-+    $(LOCAL_PATH)/configs/permissions/privapp-permissions-oplus-camera.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/privapp-permissions-oplus-camera.xml \
-+    $(LOCAL_PATH)/configs/sysconfig/hiddenapi-package-oplus-camera-whitelist.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/sysconfig/hiddenapi-package-oplus-camera-whitelist.xml
++# OOS 14 Camera (OplusCamera via reaperlord10/vendor_oplus_camera A16)
 +
-+PRODUCT_PRODUCT_PROPERTIES += \
-+    persist.vendor.camera.privapp.list=org.lineageos.aperture \
-+    ro.com.google.lens.oem_camera_package=com.oneplus.camera \
-+    ro.com.google.lens.oem_image_package=com.oneplus.gallery \
-+    ro.oplus.system.camera.name=com.oneplus.camera
-+
-+$(call inherit-product, vendor/oneplus/camera/camera-vendor.mk)
++# Prebuilt BSG GCam 9.2 + OnePlus 8T XML
++$(call inherit-product, vendor/oneplus/gcam/gcam.mk)
 diff --git a/init/init.oplus.rc b/init/init.oplus.rc
 index 6bc3f90..87bee2f 100644
 --- a/init/init.oplus.rc
@@ -96,11 +101,60 @@ index 6bc3f90..87bee2f 100644
 +    chmod 0664 /sys/devices/platform/soc/c440000.qcom,spmi/spmi-0/spmi0-05/c440000.qcom,spmi:qcom,pm8150l@5:qcom,leds@d300/leds/led:torch_1/brightness
 +    chmod 0664 /sys/devices/platform/soc/c440000.qcom,spmi/spmi-0/spmi0-05/c440000.qcom,spmi:qcom,pm8150l@5:qcom,leds@d300/leds/led:switch_2/brightness
 diff --git a/system_ext.prop b/system_ext.prop
-index a2e8d1d..7cf6b57 100644
+index a2e8d1d..17dcfff 100644
 --- a/system_ext.prop
 +++ b/system_ext.prop
-@@ -46,3 +46,4 @@ persist.vendor.sensors.enable.mag_filter=true
+@@ -46,3 +46,15 @@ persist.vendor.sensors.enable.mag_filter=true
  
  # Vendor
  ro.vendor.qti.va_aosp.support=1
++
++
++# Keep BIG/Prime cores free for UI & SurfaceFlinger during post-boot dexopt
++dalvik.vm.boot-dex2oat-threads=4
++dalvik.vm.dex2oat-threads=4
++dalvik.vm.background-dex2oat-threads=2
++dalvik.vm.boot-dex2oat-cpu-set=0,1,2,3
++dalvik.vm.dex2oat-cpu-set=0,1,2,3
++dalvik.vm.background-dex2oat-cpu-set=0,1,2,3
++
++
++persist.vendor.camera.privapp.list=org.lineageos.aperture,org.codeaurora.snapcam,com.agc.gcam92,com.samsung.android.scan3d
+diff --git a/vendor.prop b/vendor.prop
+index c0cec27..926e5a7 100644
+--- a/vendor.prop
++++ b/vendor.prop
+@@ -161,7 +161,7 @@ vendor.gatekeeper.disable_spu=true
+ 
+ # Graphics
+ debug.sf.enable_advanced_sf_phase_offset=1
+-debug.sf.enable_gl_backpressure=1
++debug.sf.enable_gl_backpressure=0
+ debug.sf.high_fps_early_gl_phase_offset_ns=-2000000
+ debug.sf.high_fps_early_phase_offset_ns=-4000000
+ debug.sf.high_fps_late_sf_phase_offset_ns=-2000000
+@@ -174,11 +174,11 @@ ro.surface_flinger.has_HDR_display=true
+ ro.surface_flinger.has_wide_color_display=true
+ ro.surface_flinger.max_frame_buffer_acquired_buffers=3
+ ro.surface_flinger.protected_contents=true
+-ro.surface_flinger.set_idle_timer_ms=4000
+-ro.surface_flinger.set_touch_timer_ms=4000
++ro.surface_flinger.set_idle_timer_ms=1100
++ro.surface_flinger.set_touch_timer_ms=1100
+ ro.surface_flinger.supports_background_blur=1
+ ro.surface_flinger.use_color_management=true
+-ro.surface_flinger.use_content_detection_for_refresh_rate=true
++ro.surface_flinger.use_content_detection_for_refresh_rate=false
+ ro.surface_flinger.wcg_composition_dataspace=143261696
+ vendor.opengles.version=196610
+ 
+@@ -226,3 +226,9 @@ wifi.aware.interface=wifi-aware0
+ 
+ # Zygote
+ zygote.critical_window.minute=10
++
++debug.sf.auto_latch_unsignaled=true
++
++persist.camera.nightvision.enable=0
++
 +
