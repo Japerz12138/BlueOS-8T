@@ -33,7 +33,7 @@ if ($LASTEXITCODE -ne 0) { throw "verify_ota.py failed" }
 
 # 3. Collect release assets
 $Assets = @($ZipFile.FullName)
-foreach ($extra in @("SHA256SUMS", "recovery.img", "boot.img", "dtbo.img", "vbmeta.img", "vbmeta_system.img")) {
+foreach ($extra in @("SHA256SUMS", "MGC-9.2-OP8T.xml", "recovery.img", "boot.img", "dtbo.img", "vbmeta.img", "vbmeta_system.img")) {
     $p = Join-Path $ReleaseDir $extra
     if (Test-Path $p) { $Assets += $p }
 }
@@ -76,7 +76,7 @@ if ($LASTEXITCODE -ne 0) { throw "gh release create failed" }
 Push-Location $RepoRoot
 try {
     git add updates/kebab.json
-    git commit -m "ota: release $Tag"
+    git commit -m "chore(ota): update kebab.json for $Tag"
     git push origin main
 } finally {
     Pop-Location
